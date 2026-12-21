@@ -34,12 +34,8 @@
                     <option value="1" data-label="Harian / Dalam Kota (1x Tarif Dasar)" selected>
                         Harian / Dalam Kota (Malang & Batu)
                     </option>
-                    <option value="1.25" data-label="Wisata Bromo / Sekitar Malang (+25%)">
-                        Wisata Bromo / Sekitar Malang
-                    </option>
-                    <option value="1.4" data-label="Antar Jemput Bandara Juanda / Surabaya (+40%)">
-                        Antar Jemput Bandara Juanda / Surabaya
-                    </option>
+                    <option value="1.25" data-label="Wisata Batu & Bromo (estimasi +25%)">Wisata Batu & Bromo</option>
+                    <option value="1.4" data-label="Antar-jemput Bandara Juanda (estimasi +40%)">Antar-jemput Bandara Juanda</option>
                 </select>
             </div>
 
@@ -49,7 +45,7 @@
                     Golongan Mobil
                 </span>
                 <div class="flex flex-wrap gap-1.5">
-                    @foreach(['Semua', 'City Car', 'MPV', 'Sedan', 'SUV'] as $cat)
+                    @foreach($categories as $cat)
                         <button type="button" data-cat="{{ $cat }}"
                                 class="catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition {{ $cat === 'Semua' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600' }}">
                             {{ $cat }}

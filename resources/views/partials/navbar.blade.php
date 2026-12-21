@@ -1,33 +1,28 @@
-<header id="main-navbar" class="fixed top-0 left-0 right-0 z-40 bg-obsidian-950/85 backdrop-blur-xl border-b border-amber-500/15">
-    <div class="w-full px-5 sm:px-8 lg:px-14">
-        <div class="flex items-center justify-between h-16">
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-obsidian-950 flex items-center justify-center shadow-md shadow-amber-500/20">
-                    <i data-lucide="car-front" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <span class="text-lg font-extrabold tracking-tight text-white">NusaDrive</span>
-                    <p class="text-[11px] text-amber-300/75 -mt-0.5 hidden sm:block">Solusi Sewa Mobil Terpercaya</p>
-                </div>
-            </a>
-
-            <nav class="hidden md:flex items-center gap-1">
-                <a href="{{ url('/') }}" class="px-3.5 py-2 rounded-xl text-sm font-medium {{ request()->is('/') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' : 'text-stone-300 hover:text-white hover:bg-white/5' }}">Beranda</a>
-                <a href="{{ url('/katalog') }}" class="px-3.5 py-2 rounded-xl text-sm font-medium {{ request()->is('katalog*') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' : 'text-stone-300 hover:text-white hover:bg-white/5' }}">Katalog Mobil</a>
-                <a href="{{ url('/booking') }}" class="px-3.5 py-2 rounded-xl text-sm font-medium {{ request()->is('booking*') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' : 'text-stone-300 hover:text-white hover:bg-white/5' }}">Booking</a>
-                <a href="{{ url('/dashboard') }}" class="px-3.5 py-2 rounded-xl text-sm font-medium {{ request()->is('dashboard*') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' : 'text-stone-300 hover:text-white hover:bg-white/5' }}">Dashboard Saya</a>
-                <a href="{{ url('/informasi') }}" class="px-3.5 py-2 rounded-xl text-sm font-medium {{ request()->is('informasi*') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25' : 'text-stone-300 hover:text-white hover:bg-white/5' }}">Informasi</a>
-            </nav>
-
-            <div class="hidden md:flex items-center gap-2">
-                <a href="{{ url('/admin') }}" class="btn-glow inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 text-xs font-extrabold">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    Mode Admin
-                </a>
-            </div>
-        </div>
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-blue-100">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-blue-600 text-white grid place-items-center"><i data-lucide="car-front" class="w-5 h-5"></i></span>
+      <span class="text-lg font-extrabold text-slate-900">Rent<span class="text-blue-600">Drive</span></span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi utama">
+      @foreach([['home','Beranda'],['catalog','Katalog & Rute'],['packages','Paket'],['drivers','Supir'],['info','Informasi']] as [$routeName,$label])
+        <a href="{{ route($routeName) }}" class="px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs($routeName) ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">{{ $label }}</a>
+      @endforeach
+      @auth <a href="{{ route('booking.create') }}" class="px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('booking.*') ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50' }}">Booking</a> @endauth
+    </nav>
+    <div class="flex items-center gap-2">
+      @auth
+        <a href="{{ route('dashboard') }}" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold">Riwayat</a>
+        @if(auth()->user()->role === 'admin') <a href="{{ route('admin.dashboard') }}" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Admin</a> @endif
+        <form method="POST" action="{{ route('logout') }}">@csrf<button class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Keluar</button></form>
+      @else
+        <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Login</a>
+      @endauth
+      <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl border border-slate-200" aria-label="Buka menu"><i data-lucide="menu" class="w-5 h-5"></i></button>
     </div>
-    <div class="w-full h-[2px] bg-transparent">
-        <div id="scroll-progress" class="h-full w-full bg-gradient-to-r from-amber-500 via-amber-300 to-teal-400"></div>
-    </div>
+  </div>
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1">
+    <a href="{{ route('home') }}" class="block p-2 text-sm">Beranda</a><a href="{{ route('catalog') }}" class="block p-2 text-sm">Katalog & Rute</a><a href="{{ route('packages') }}" class="block p-2 text-sm">Paket</a><a href="{{ route('drivers') }}" class="block p-2 text-sm">Supir</a><a href="{{ route('info') }}" class="block p-2 text-sm">Informasi</a>
+    @auth <a href="{{ route('booking.create') }}" class="block p-2 text-sm">Booking</a><a href="{{ route('dashboard') }}" class="block p-2 text-sm">Riwayat</a> @endauth
+  </div>
 </header>

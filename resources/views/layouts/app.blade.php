@@ -141,60 +141,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-    <!-- Navbar -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0">
-                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center group-hover:bg-blue-700 transition shadow-sm shadow-blue-600/20">
-                    <i data-lucide="car-front" class="w-5 h-5"></i>
-                </div>
-                <span class="text-lg font-extrabold tracking-tight text-slate-900">Rent<span class="text-blue-600">Drive</span></span>
-            </a>
-
-            <!-- Navigasi Desktop -->
-            <nav class="hidden lg:flex items-center gap-1" aria-label="Navigasi Utama">
-                <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/60' }}">Beranda</a>
-                <a href="{{ route('catalog') }}" class="px-3.5 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('catalog') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/60' }}">Katalog & Rute</a>
-                <a href="{{ route('packages') }}" class="px-3.5 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('packages') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/60' }}">Paket</a>
-                <a href="{{ route('drivers') }}" class="px-3.5 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('drivers') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/60' }}">Supir</a>
-                <a href="{{ route('booking.create') }}" class="px-3.5 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('booking.*') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/60' }}">Booking</a>
-                <a href="{{ route('info') }}" class="px-3.5 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('info') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/60' }}">Informasi</a>
-            </nav>
-
-            <!-- Aksi Kanan + Tombol Menu Mobile -->
-            <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-semibold transition">
-                    Riwayat
-                </a>
-                @if(Route::has('logout') && (auth()->check() || session()->has('logged_in_user')))
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">
-                            Logout
-                        </button>
-                    </form>
-                @elseif(Route::has('login'))
-                    <a href="{{ route('login') }}" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
-                        Login
-                    </a>
-                @endif
-
-                <button id="mobile-menu-btn" type="button" aria-label="Buka Menu" aria-expanded="false"
-                        class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-        <!-- Menu Dropdown Mobile/Tablet -->
-        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200/80 bg-white px-4 py-3 space-y-1">
-            <a href="{{ route('home') }}" class="block px-3.5 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('home') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' }}">Beranda</a>
-            <a href="{{ route('catalog') }}" class="block px-3.5 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('catalog') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' }}">Katalog & Rute</a>
-            <a href="{{ route('packages') }}" class="block px-3.5 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('packages') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' }}">Paket</a>
-            <a href="{{ route('drivers') }}" class="block px-3.5 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('drivers') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' }}">Supir</a>
-            <a href="{{ route('booking.create') }}" class="block px-3.5 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('booking.*') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' }}">Booking</a>
-            <a href="{{ route('info') }}" class="block px-3.5 py-2 rounded-xl text-sm font-semibold {{ request()->routeIs('info') ? 'text-blue-700 bg-blue-50' : 'text-slate-700 hover:bg-slate-100' }}">Informasi</a>
-        </div>
-    </header>
+    @include('partials.navbar')
 
     <main class="flex-1">
         @if(session('success'))
@@ -204,6 +151,7 @@
                 </div>
             </div>
         @endif
+        @if($errors->any())<div class="max-w-6xl mx-auto px-4 mt-4"><div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 p-3 text-sm">{{ $errors->first() }}</div></div>@endif
         @yield('content')
     </main>
 
@@ -214,24 +162,10 @@
         <i data-lucide="message-circle" class="w-6 h-6"></i>
     </a>
 
-    <!-- Footer Biru - Putih -->
-    <footer class="bg-white border-t border-blue-100 text-slate-600 py-10 mt-14">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-2 text-slate-900 font-extrabold">
-                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center">
-                    <i data-lucide="car-front" class="w-4 h-4"></i>
-                </span>
-                <span>Rent<span class="text-blue-600">Drive</span></span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500 text-center sm:text-right">
-                © {{ date('Y') }} RentDrive Rental Mobil. Layanan 24 Jam • Malang & Jawa Timur.
-            </p>
-        </div>
-    </footer>
+    @include('partials.footer')
 
     <script>
         lucide.createIcons();
-
         const menuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         if (menuBtn && mobileMenu) {

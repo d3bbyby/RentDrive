@@ -8,6 +8,7 @@ use App\Models\Mobil;
 use App\Models\Pembayaran;
 use App\Models\Pengaturan;
 use App\Models\Penyewaan;
+use App\Models\Sopir;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -25,6 +26,7 @@ class AdminController extends Controller
         try {
             $stats = [
                 'total_mobil' => Mobil::count(),
+                'sopir_tersedia' => Sopir::where('status', 'Tersedia')->count(),
                 'mobil_disewa' => Mobil::where('status', 'Disewa')->count(),
                 'booking_menunggu' => Penyewaan::where('status_booking', 'Menunggu Konfirmasi')->count(),
                 'total_pelanggan' => User::where('role', 'customer')->count(),
@@ -37,13 +39,14 @@ class AdminController extends Controller
                 ->take(5)
                 ->get();
 
-            return view('admin.dashboard', compact('stats', 'recentBookings'));
+            return view('admin.overview', compact('stats', 'recentBookings'));
         } catch (Throwable $e) {
             Log::error('Gagal memuat dashboard admin: ' . $e->getMessage());
 
-            return view('admin.dashboard', [
+            return view('admin.overview', [
                 'stats' => [
                     'total_mobil' => 0,
+                    'sopir_tersedia' => 0,
                     'mobil_disewa' => 0,
                     'booking_menunggu' => 0,
                     'total_pelanggan' => 0,
@@ -63,7 +66,7 @@ class AdminController extends Controller
         $mobil = Mobil::with('kategori')->latest()->get();
         $kategori = KategoriMobil::orderBy('nama_kategori')->get();
 
-        return view('admin.cars', compact('mobil', 'kategori'));
+        return view('admin.cars.index', compact('mobil', 'kategori'));
     }
 
     /**
@@ -239,6 +242,70 @@ class AdminController extends Controller
         }
     }
 
+    /** Daftar sopir yang dipakai customer saat memilih layanan dengan sopir. */
+    public function drivers()
+    {
+        $sopir = Sopir::withCount('penyewaan')->latest()->get();
+        return view('admin.drivers', compact('sopir'));
+    }
+
+    public function storeDriver(Request $request)
+    {
+        $data = $request->validate([
+            'nama_sopir' => 'required|string|max:120',
+            'phone' => 'required|string|max:25|unique:sopir,phone',
+            'no_sim' => 'required|string|max:50|unique:sopir,no_sim',
+            'alamat' => 'nullable|string|max:1000',
+            'tarif_per_hari' => 'required|numeric|min:0',
+            'status' => 'required|in:Tersedia,Bertugas,Nonaktif',
+            'foto' => 'nullable|image|max:2048',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('sopir', 'public');
+        }
+        Sopir::create($data);
+
+        return back()->with('success', 'Data sopir berhasil ditambahkan.');
+    }
+
+    public function updateDriver(Request $request, Sopir $sopir)
+    {
+        $data = $request->validate([
+            'nama_sopir' => 'required|string|max:120',
+            'phone' => 'required|string|max:25|unique:sopir,phone,' . $sopir->id,
+            'no_sim' => 'required|string|max:50|unique:sopir,no_sim,' . $sopir->id,
+            'alamat' => 'nullable|string|max:1000',
+            'tarif_per_hari' => 'required|numeric|min:0',
+            'status' => 'required|in:Tersedia,Bertugas,Nonaktif',
+            'foto' => 'nullable|image|max:2048',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            if ($sopir->foto && Storage::disk('public')->exists($sopir->foto)) {
+                Storage::disk('public')->delete($sopir->foto);
+            }
+            $data['foto'] = $request->file('foto')->store('sopir', 'public');
+        } else {
+            unset($data['foto']);
+        }
+        $sopir->update($data);
+
+        return back()->with('success', 'Data sopir berhasil diperbarui.');
+    }
+
+    public function destroyDriver(Sopir $sopir)
+    {
+        if ($sopir->penyewaan()->exists()) {
+            return back()->with('error', 'Sopir sudah tercatat pada transaksi dan tidak dapat dihapus. Ubah status menjadi Nonaktif.');
+        }
+        if ($sopir->foto && Storage::disk('public')->exists($sopir->foto)) {
+            Storage::disk('public')->delete($sopir->foto);
+        }
+        $sopir->delete();
+        return back()->with('success', 'Data sopir berhasil dihapus.');
+    }
+
     /**
      * Daftar penyewaan untuk diproses oleh admin.
      */
@@ -268,6 +335,13 @@ class AdminController extends Controller
                     $penyewaan->mobil->update(['status' => 'Disewa']);
                 } elseif (in_array($data['status_booking'], ['Selesai', 'Ditolak', 'Dibatalkan'])) {
                     $penyewaan->mobil->update(['status' => 'Tersedia']);
+                }
+            }
+            if ($penyewaan->sopir) {
+                if ($data['status_booking'] === 'Sedang Berjalan') {
+                    $penyewaan->sopir->update(['status' => 'Bertugas']);
+                } elseif (in_array($data['status_booking'], ['Selesai', 'Ditolak', 'Dibatalkan'])) {
+                    $penyewaan->sopir->update(['status' => 'Tersedia']);
                 }
             }
 

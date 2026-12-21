@@ -4,8 +4,8 @@
 @section('content')
 <!-- HERO: Konten Lebih Tengah + Showroom/Mobil Berjejer + Lingkaran Kanan -->
 <section class="relative overflow-hidden bg-slate-950 text-white py-12 sm:py-16 lg:py-20">
-    <img src="{{ asset('images/showroom-rentdrive.jpg') }}"
-         onerror="this.src='https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=1600&q=80'"
+    <img src="{{ asset('images/bg.jpg') }}"
+         onerror="this.src='{{ asset('images/cars/car-placeholder.svg') }}'"
          alt="Showroom dan Armada Mobil RentDrive"
          class="absolute inset-0 w-full h-full object-cover object-center opacity-40">
     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-blue-950/70"></div>
@@ -59,7 +59,7 @@
                     <div class="relative w-52 h-52 sm:w-68 sm:h-68 md:w-76 md:h-76 rounded-full p-2 bg-gradient-to-br from-blue-400 via-white to-blue-600 shadow-2xl shadow-blue-950/70">
                         <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 relative flex items-center justify-center">
                             <img src="{{ asset('images/lingkaran-rentdrive.jpg') }}"
-                                 onerror="this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80'"
+                                 onerror="this.src='{{ asset('images/cars/car-placeholder.svg') }}'"
                                  alt="Highlight RentDrive"
                                  class="w-full h-full object-cover object-center">
                             <div class="absolute inset-x-0 bottom-0 bg-slate-950/90 py-4 px-4 text-center border-t border-white/10">
@@ -79,11 +79,11 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             <a href="{{ route('catalog') }}" class="group p-4 sm:p-5 rounded-2xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/80 transition transform hover:-translate-y-1 text-center">
-                <p class="text-xl sm:text-2xl font-extrabold text-blue-700">4 Kelas</p>
-                <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">City Car, MPV, Sedan, SUV</p>
+                <p class="text-xl sm:text-2xl font-extrabold text-blue-700">{{ $categoryNames->count() }} Kelas</p>
+                <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">{{ $categoryNames->implode(', ') }}</p>
             </a>
             <a href="{{ route('catalog') }}" class="group p-4 sm:p-5 rounded-2xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/80 transition transform hover:-translate-y-1 text-center">
-                <p class="text-xl sm:text-2xl font-extrabold text-blue-700">Rute Jelas</p>
+                <p class="text-xl sm:text-2xl font-extrabold text-blue-700">{{ $totalCars }} Armada</p>
                 <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1">Dalam Kota, Wisata & Bandara</p>
             </a>
             <a href="{{ route('packages') }}" class="group p-4 sm:p-5 rounded-2xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/80 transition transform hover:-translate-y-1 text-center">

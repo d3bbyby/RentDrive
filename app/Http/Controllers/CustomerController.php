@@ -7,69 +7,13 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 use App\Models\Mobil;
 use App\Models\Penyewaan;
+use App\Models\Sopir;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class CustomerController extends Controller
 {
-    /**
-     * Data dummy armada untuk kebutuhan pengembangan UI & alur pelanggan.
-     */
-    private function sampleCars()
-    {
-        return collect([
-            (object) [
-                'id' => 'c1',
-                'name' => 'Brio RS',
-                'brand' => 'Honda',
-                'category' => 'City Car',
-                'price' => 320000,
-                'seats' => 5,
-                'transmission' => 'Manual',
-                'status' => 'Tersedia',
-                'image' => 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=80',
-                'desc' => 'Lincah, irit BBM, cocok untuk mobilitas dalam kota.',
-            ],
-            (object) [
-                'id' => 'c2',
-                'name' => 'Innova Zenix Hybrid',
-                'brand' => 'Toyota',
-                'category' => 'MPV',
-                'price' => 650000,
-                'seats' => 7,
-                'transmission' => 'Otomatis',
-                'status' => 'Tersedia',
-                'image' => 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
-                'desc' => 'MPV hybrid lega & nyaman untuk perjalanan keluarga.',
-            ],
-            (object) [
-                'id' => 'c3',
-                'name' => 'Civic RS Turbo',
-                'brand' => 'Honda',
-                'category' => 'Sedan',
-                'price' => 750000,
-                'seats' => 5,
-                'transmission' => 'Otomatis',
-                'status' => 'Tersedia',
-                'image' => 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80',
-                'desc' => 'Sedan sporty dengan interior modern & elegan.',
-            ],
-            (object) [
-                'id' => 'c4',
-                'name' => 'Pajero Sport Dakar',
-                'brand' => 'Mitsubishi',
-                'category' => 'SUV',
-                'price' => 950000,
-                'seats' => 7,
-                'transmission' => 'Otomatis',
-                'status' => 'Disewa',
-                'image' => 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80',
-                'desc' => 'SUV tangguh untuk segala medan dan perjalanan luar kota.',
-            ],
-        ]);
-    }
-
     /**
      * Data dummy rute perjalanan.
      */
@@ -119,72 +63,60 @@ class CustomerController extends Controller
         ]);
     }
 
-    /**
-     * Data dummy supir.
-     */
-    private function sampleDrivers()
+    /** Ubah model mobil menjadi format yang dipakai komponen katalog lama. */
+    private function presentCars($query)
     {
-        return collect([
-            (object) [
-                'id' => 'd1',
-                'name' => 'Hendro Wijaya',
-                'experience' => '8 Tahun',
-                'languages' => 'Indonesia, Jawa',
-                'rating' => '4.9',
-                'status' => 'Tersedia',
-                'speciality' => 'Wisata Bromo & Luar Kota',
-                'photo' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-            ],
-            (object) [
-                'id' => 'd2',
-                'name' => 'Rizky Pratama',
-                'experience' => '5 Tahun',
-                'languages' => 'Indonesia, Inggris',
-                'rating' => '4.8',
-                'status' => 'Tersedia',
-                'speciality' => 'City Tour & Bandara',
-                'photo' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-            ],
-            (object) [
-                'id' => 'd3',
-                'name' => 'Slamet Riyadi',
-                'experience' => '10 Tahun',
-                'languages' => 'Indonesia, Jawa',
-                'rating' => '5.0',
-                'status' => 'Bertugas',
-                'speciality' => 'Perjalanan Dinas & Keluarga',
-                'photo' => 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
-            ],
-        ]);
+        return $query->get()->map(function (Mobil $mobil) {
+            return (object) [
+                'id' => $mobil->id,
+                'name' => $mobil->nama_mobil,
+                'brand' => $mobil->merek,
+                'category' => optional($mobil->kategori)->nama_kategori ?? 'Lainnya',
+                'price' => (float) $mobil->harga_per_hari,
+                'seats' => $mobil->kapasitas_penumpang,
+                'transmission' => $mobil->transmisi,
+                'fuel' => $mobil->bahan_bakar,
+                'status' => $mobil->status,
+                'image' => $mobil->foto_utama ? asset('storage/' . $mobil->foto_utama) : asset('images/cars/car-placeholder.svg'),
+                'desc' => $mobil->deskripsi,
+            ];
+        });
     }
 
-    /**
-     * Halaman beranda pelanggan.
-     */
+    /** Halaman beranda pelanggan menggunakan armada database. */
     public function home()
     {
-        $popularCars = $this->sampleCars()->take(3);
+        $popularQuery = Mobil::with('kategori')->where('status', 'Tersedia')
+            ->where('is_popular', true)->latest();
+        $popularCars = $this->presentCars((clone $popularQuery)->take(3));
+        if ($popularCars->isEmpty()) {
+            $popularCars = $this->presentCars(Mobil::with('kategori')->where('status', 'Tersedia')->latest()->take(3));
+        }
         $packages = $this->samplePackages();
-        $drivers = $this->sampleDrivers();
+        $drivers = Sopir::where('status', 'Tersedia')->orderBy('nama_sopir')->get();
         $routes = $this->sampleRoutes();
+        $categoryNames = \App\Models\KategoriMobil::orderBy('nama_kategori')->pluck('nama_kategori');
+        $totalCars = Mobil::count();
 
-        return view('customer.home', compact('popularCars', 'packages', 'drivers', 'routes'));
+        return view('customer.home', compact('popularCars', 'packages', 'drivers', 'routes', 'categoryNames', 'totalCars'));
     }
 
-    /**
-     * Halaman katalog mobil & rute.
-     */
+    /** Katalog customer selalu membaca data mobil dari database. */
     public function catalog(Request $request)
     {
-        $cars = $this->sampleCars();
-        $routes = $this->sampleRoutes();
-        $categories = ['Semua', 'City Car', 'MPV', 'Sedan', 'SUV'];
-
+        $query = Mobil::with('kategori')->where('status', '!=', 'Perawatan')->latest();
         if ($request->filled('category') && $request->category !== 'Semua') {
-            $cars = $cars->where('category', $request->category);
+            $query->whereHas('kategori', fn ($q) => $q->where('nama_kategori', $request->category));
         }
-
-        $selectedRoute = $routes->firstWhere('id', $request->route_id) ?? $routes->first();
+        if ($request->filled('q')) {
+            $like = '%' . $request->q . '%';
+            $query->where(fn ($q) => $q->where('nama_mobil', 'like', $like)
+                ->orWhere('merek', 'like', $like));
+        }
+        $cars = $this->presentCars($query);
+        $routes = $this->sampleRoutes();
+        $categories = \App\Models\KategoriMobil::orderBy('nama_kategori')->pluck('nama_kategori')->prepend('Semua');
+        $selectedRoute = $routes->first();
 
         return view('customer.catalog', compact('cars', 'routes', 'categories', 'selectedRoute'));
     }
@@ -204,7 +136,18 @@ class CustomerController extends Controller
      */
     public function drivers()
     {
-        $drivers = $this->sampleDrivers();
+        $drivers = Sopir::orderBy('nama_sopir')->get()->map(function (Sopir $sopir) {
+            return (object) [
+                'id' => $sopir->id,
+                'name' => $sopir->nama_sopir,
+                'experience' => 'Tim RentDrive',
+                'languages' => 'Indonesia',
+                'rating' => '—',
+                'status' => $sopir->status,
+                'speciality' => 'Malang, Batu & perjalanan luar kota',
+                'photo' => $sopir->foto ? asset('storage/' . $sopir->foto) : asset('images/cars/driver-placeholder.svg'),
+            ];
+        });
 
         return view('customer.drivers', compact('drivers'));
     }
@@ -214,11 +157,11 @@ class CustomerController extends Controller
      */
     public function createBooking()
 {
-    $cars = Mobil::where('status', 'Tersedia')
-        ->orderBy('nama_mobil')
-        ->get();
+    $cars = $this->presentCars(Mobil::with('kategori')->where('status', 'Tersedia')->orderBy('nama_mobil'));
 
-    return view('customer.booking', compact('cars'));
+    $drivers = Sopir::where('status', 'Tersedia')->orderBy('nama_sopir')->get();
+
+    return view('customer.booking', compact('cars', 'drivers'));
 }
 
     /**
@@ -230,12 +173,16 @@ class CustomerController extends Controller
         'car_id' => ['required', 'exists:mobil,id'],
         'start_date' => ['required', 'date', 'after_or_equal:today'],
         'end_date' => ['required', 'date', 'after:start_date'],
-        'lokasi_pengambilan' => ['required', 'string', 'max:200'],
+        'pickup_location' => ['required', 'string', 'max:200'],
+        'service_type' => ['required', 'in:Lepas Kunci,Dengan Sopir'],
+        'pickup_time' => ['nullable', 'date_format:H:i'],
+        'driver' => ['nullable', 'exists:sopir,id'],
+        'notes' => ['nullable', 'string', 'max:2000'],
     ]);
 
     try {
         DB::transaction(function () use ($validated) {
-            $mobil = Mobil::whereKey($validated['car_id'])
+            $mobil = Mobil::whereKey($validated["car_id"])
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -266,19 +213,42 @@ class CustomerController extends Controller
             );
 
             $biayaMobil = $durasi * (float) $mobil->harga_per_hari;
+            $sopir = null;
+            $biayaSopir = 0;
+            if ($validated['service_type'] === 'Dengan Sopir') {
+                if (empty($validated['driver'])) {
+                    throw new \RuntimeException('Pilih sopir yang tersedia untuk layanan Dengan Sopir.');
+                }
+                $sopir = Sopir::whereKey($validated['driver'])->where('status', 'Tersedia')->lockForUpdate()->first();
+                if (! $sopir) {
+                    throw new \RuntimeException('Sopir yang dipilih sudah tidak tersedia.');
+                }
+                $jadwalSopirBentrok = Penyewaan::where('sopir_id', $sopir->id)
+                    ->whereNotIn('status_booking', ['Ditolak', 'Dibatalkan', 'Selesai'])
+                    ->whereDate('tanggal_mulai', '<=', $validated['end_date'])
+                    ->whereDate('tanggal_selesai', '>=', $validated['start_date'])
+                    ->exists();
+                if ($jadwalSopirBentrok) {
+                    throw new \RuntimeException('Sopir sudah memiliki jadwal pada tanggal tersebut.');
+                }
+                $biayaSopir = $durasi * (float) $sopir->tarif_per_hari;
+            }
 
             Penyewaan::create([
                 'kode_booking' => 'RD-' . now()->format('ymd') . '-' . Str::upper(Str::random(6)),
                 'user_id' => auth()->id(),
                 'mobil_id' => $mobil->id,
+                'sopir_id' => $sopir?->id,
                 'tanggal_mulai' => $validated['start_date'],
                 'tanggal_selesai' => $validated['end_date'],
                 'durasi_hari' => $durasi,
-                'lokasi_pengambilan' => $validated['lokasi_pengambilan'],
-                'layanan' => 'Lepas Kunci',
+                'lokasi_pengambilan' => $validated['pickup_location'],
+                'jam_pengambilan' => $validated['pickup_time'] ?? '08:00',
+                'layanan' => $validated['service_type'],
                 'biaya_mobil' => $biayaMobil,
-                'biaya_sopir' => 0,
-                'total_biaya' => $biayaMobil,
+                'biaya_sopir' => $biayaSopir,
+                'total_biaya' => $biayaMobil + $biayaSopir,
+                'catatan' => $validated['notes'] ?? null,
                 'status_booking' => 'Menunggu Konfirmasi',
             ]);
         });
@@ -305,29 +275,26 @@ class CustomerController extends Controller
      * Dashboard riwayat penyewaan pelanggan.
      */
     public function dashboard()
-{
-    $bookings = Penyewaan::with('mobil')
-        ->where('user_id', auth()->id())
-        ->latest()
-        ->get()
-        ->map(function ($booking) {
-            return (object) [
-                'id' => $booking->kode_booking,
-                'carName' => $booking->mobil
-                    ? $booking->mobil->merek . ' ' . $booking->mobil->nama_mobil
-                    : 'Mobil tidak tersedia',
-                'start' => $booking->tanggal_mulai->format('Y-m-d'),
-                'end' => $booking->tanggal_selesai->format('Y-m-d'),
-                'days' => $booking->durasi_hari,
-                'paymentMethod' => strtoupper($booking->skema_pembayaran),
-                'total' => $booking->total_biaya,
-                'dp' => $booking->nominal_dp,
-                'status' => $booking->status_booking,
-            ];
-        });
+    {
+        $bookings = Penyewaan::with('mobil')
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->get()
+            ->map(function ($booking) {
+                return (object) [
+                    'id' => $booking->kode_booking,
+                    'car_name' => $booking->mobil
+                        ? $booking->mobil->merek . ' ' . $booking->mobil->nama_mobil
+                        : 'Mobil tidak tersedia',
+                    'start_date' => $booking->tanggal_mulai->format('d M Y'),
+                    'end_date' => $booking->tanggal_selesai->format('d M Y'),
+                    'pickup_location' => $booking->lokasi_pengambilan,
+                    'status' => $booking->status_booking,
+                ];
+            });
 
-    return view('customer.dashboard', compact('bookings'));
-}
+        return view('customer.dashboard', compact('bookings'));
+    }
     /**
      * Halaman informasi & kontak.
      */

@@ -99,7 +99,7 @@
                         <select id="booking-service" name="service_type"
                                 class="w-full px-4 py-3 rounded-xl bg-slate-50/70 border border-blue-100 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="Lepas Kunci" {{ old('service_type') === 'Lepas Kunci' ? 'selected' : '' }}>Lepas Kunci</option>
-                            <option value="Dengan Supir" {{ old('service_type', $selectedDriver ? 'Dengan Supir' : '') === 'Dengan Supir' ? 'selected' : '' }}>Dengan Supir</option>
+                            <option value="Dengan Sopir" {{ old('service_type', $selectedDriver ? 'Dengan Sopir' : '') === 'Dengan Sopir' ? 'selected' : '' }}>Dengan Sopir</option>
                         </select>
                     </div>
 
@@ -166,14 +166,12 @@
                             <option value="">-- Otomatis / Tanpa Supir --</option>
                             @if(!empty($drivers))
                                 @foreach($drivers as $d)
-                                    <option value="{{ $d->name }}" {{ $selectedDriver === $d->name ? 'selected' : '' }}>
-                                        {{ $d->name }} ({{ $d->status }})
+                                    <option value="{{ $d->id }}" {{ (string) $selectedDriver === (string) $d->id ? 'selected' : '' }}>
+                                        {{ $d->nama_sopir }} ({{ $d->status }})
                                     </option>
                                 @endforeach
                             @else
-                                <option value="Hendro Wijaya" {{ $selectedDriver === 'Hendro Wijaya' ? 'selected' : '' }}>Hendro Wijaya</option>
-                                <option value="Rizky Pratama" {{ $selectedDriver === 'Rizky Pratama' ? 'selected' : '' }}>Rizky Pratama</option>
-                                <option value="Slamet Riyadi" {{ $selectedDriver === 'Slamet Riyadi' ? 'selected' : '' }}>Slamet Riyadi</option>
+                                <option value="" disabled>Belum ada sopir tersedia</option>
                             @endif
                         </select>
                     </div>
@@ -184,10 +182,11 @@
                     <label for="pickup_location" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                         Lokasi Pengambilan <span class="text-rose-500">*</span>
                     </label>
-                    <input id="pickup_location" type="text" name="pickup_location" required
+                    <input id="pickup_location" type="text" name="pickup_location" list="rentdrive-pickup-areas" required
                            value="{{ old('pickup_location') }}"
-                           placeholder="Masukkan alamat pengambilan mobil (contoh: Jl. Soekarno Hatta, Malang)"
+                           placeholder="Contoh: Stasiun Malang, Kota Batu, Bandara Juanda"
                            class="w-full px-4 py-3 rounded-xl bg-slate-50/70 border border-blue-100 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <datalist id="rentdrive-pickup-areas"><option value="Malang Kota"><option value="Kota Batu"><option value="Kabupaten Malang"><option value="Bandara Juanda, Surabaya"><option value="Bromo"><option value="Tumpak Sewu"></datalist>
                 </div>
 
                 <!-- Catatan Tambahan -->

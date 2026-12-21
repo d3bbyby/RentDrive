@@ -30,10 +30,10 @@
                 <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] pt-2 border-t border-white/15 text-blue-100">
                     <div><span class="text-blue-300">Kursi:</span> <strong>{{ $car->seats }} Kursi</strong></div>
                     <div><span class="text-blue-300">Transmisi:</span> <strong>{{ $car->transmission }}</strong></div>
-                    <div><span class="text-blue-300">Bagasi:</span> <strong>{{ $car->luggage ?? '2 Koper' }}</strong></div>
+                    <div><span class="text-blue-300">Bagasi:</span> <strong>{{ $car->luggage ?? 'Standar' }}</strong></div>
                     <div><span class="text-blue-300">BBM:</span> <strong>{{ $car->fuel ?? 'Bensin' }}</strong></div>
-                    <div><span class="text-blue-300">Asuransi:</span> <strong>{{ $car->insurance ?? 'Termasuk' }}</strong></div>
-                    <div><span class="text-blue-300">Supir:</span> <strong>{{ $car->driver_available ?? 'Tersedia' }}</strong></div>
+                    <div><span class="text-blue-300">Asuransi:</span> <strong>{{ $car->insurance ?? 'Opsional' }}</strong></div>
+                    <div><span class="text-blue-300">Supir:</span> <strong>{{ $car->driver_available ?? 'Opsional' }}</strong></div>
                 </div>
 
                 <!-- Yang Didapatkan -->

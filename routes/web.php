@@ -53,6 +53,12 @@ Route::prefix('admin')
         Route::delete('/mobil/{mobil}', [AdminController::class, 'destroyCar'])
             ->name('cars.destroy');
 
+        // Pengelolaan sopir
+        Route::get('/sopir', [AdminController::class, 'drivers'])->name('drivers');
+        Route::post('/sopir', [AdminController::class, 'storeDriver'])->name('drivers.store');
+        Route::put('/sopir/{sopir}', [AdminController::class, 'updateDriver'])->name('drivers.update');
+        Route::delete('/sopir/{sopir}', [AdminController::class, 'destroyDriver'])->name('drivers.destroy');
+
         // Pengelolaan Penyewaan
         Route::get('/penyewaan', [AdminController::class, 'bookings'])
             ->name('bookings');
