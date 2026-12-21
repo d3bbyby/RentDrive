@@ -1,28 +1,71 @@
-<div class="modern-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
-    <div class="relative h-48 bg-slate-100 overflow-hidden group">
-        <img src="{{ $car->image }}" alt="{{ $car->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        <div class="absolute top-3 left-3">
-            <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $car->status === 'Tersedia' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
+<div class="group relative rounded-2xl overflow-hidden bg-transparent transition-all duration-300">
+    <!-- Foto Mobil Utama: Jelas & Bersih -->
+    <div class="relative h-64 sm:h-72 overflow-hidden rounded-2xl bg-slate-100/70">
+        <img src="{{ $car->image }}"
+             alt="{{ $car->name }}"
+             class="w-full h-full object-cover object-center group-hover:scale-105 group-hover:brightness-50 transition duration-500">
+
+        <!-- Badge tipis di pojok atas -->
+        <div class="absolute top-3 left-3 flex items-center gap-2">
+            <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md border {{ $car->status === 'Tersedia' ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200' : 'bg-amber-50/90 text-amber-700 border-amber-200' }}">
                 {{ $car->status }}
             </span>
+            <span class="bg-white/85 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-700 border border-white/60">
+                {{ $car->category }}
+            </span>
         </div>
-        <div class="absolute top-3 right-3 bg-white/90 px-2.5 py-1 rounded-full text-xs font-semibold text-slate-700 shadow-sm">
-            {{ $car->category }}
+
+        <!-- Overlay Info: Muncul Saat Kursor Diarahkan (Hover) -->
+        <div class="pointer-events-none group-hover:pointer-events-auto opacity-0 group-hover:opacity-100 transition-all duration-300 absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/80 to-blue-950/40 p-4 sm:p-5 flex flex-col justify-end text-white">
+            <div class="translate-y-3 group-hover:translate-y-0 transition-transform duration-300 space-y-3">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-blue-300">{{ $car->brand }}</p>
+                    <h3 class="text-lg font-extrabold leading-tight">{{ $car->name }}</h3>
+                    <p class="text-[11px] text-slate-200 mt-1 line-clamp-2">
+                        {{ $car->desc ?? 'Armada nyaman dan terawat untuk perjalanan harian maupun wisata.' }}
+                    </p>
+                </div>
+
+                <!-- Spesifikasi Ringkas -->
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] pt-2 border-t border-white/15 text-blue-100">
+                    <div><span class="text-blue-300">Kursi:</span> <strong>{{ $car->seats }} Kursi</strong></div>
+                    <div><span class="text-blue-300">Transmisi:</span> <strong>{{ $car->transmission }}</strong></div>
+                    <div><span class="text-blue-300">Bagasi:</span> <strong>{{ $car->luggage ?? '2 Koper' }}</strong></div>
+                    <div><span class="text-blue-300">BBM:</span> <strong>{{ $car->fuel ?? 'Bensin' }}</strong></div>
+                    <div><span class="text-blue-300">Asuransi:</span> <strong>{{ $car->insurance ?? 'Termasuk' }}</strong></div>
+                    <div><span class="text-blue-300">Supir:</span> <strong>{{ $car->driver_available ?? 'Tersedia' }}</strong></div>
+                </div>
+
+                <!-- Yang Didapatkan -->
+                <p class="text-[11px] text-blue-200">
+                    ✓ Unit bersih & wangi • ✓ Servis berkala • ✓ Bantuan 24/7
+                </p>
+
+                <!-- Harga & Tombol Pesan -->
+                <div class="pt-2 border-t border-white/15 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] text-blue-200">Mulai dari</p>
+                        <p class="text-base font-extrabold text-white">
+                            Rp {{ number_format($car->price, 0, ',', '.') }}<span class="text-[11px] font-normal text-blue-200">/hari</span>
+                        </p>
+                    </div>
+                    <a href="{{ route('booking.create', ['car_id' => $car->id]) }}"
+                       class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition">
+                        Pesan
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="p-5 flex-1 flex flex-col">
-        <p class="text-xs font-semibold text-brand-600 uppercase tracking-wider">{{ $car->brand }}</p>
-        <h3 class="text-lg font-bold text-slate-900 leading-tight mb-2">{{ $car->name }}</h3>
-        <div class="flex items-center gap-4 text-xs text-slate-500 my-3">
-            <span class="flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> {{ $car->seats }} Kursi</span>
-            <span class="flex items-center gap-1"><i data-lucide="settings-2" class="w-3.5 h-3.5"></i> {{ $car->transmission }}</span>
+
+    <!-- Judul & Harga Minimalis di Bawah (Tetap Bersih & Transparan) -->
+    <div class="pt-3 px-1 flex items-center justify-between gap-2 bg-transparent group-hover:opacity-40 transition">
+        <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 truncate">{{ $car->brand }}</p>
+            <h3 class="text-base font-extrabold text-slate-900 truncate">{{ $car->name }}</h3>
         </div>
-        <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-            <div>
-                <p class="text-[11px] text-slate-400">Mulai dari</p>
-                <p class="text-base font-extrabold text-slate-900">Rp {{ number_format($car->price, 0, ',', '.') }}<span class="text-xs font-normal text-slate-500">/hari</span></p>
-            </div>
-            <a href="{{ route('booking.create', ['car_id' => $car->id]) }}" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition">Pesan</a>
-        </div>
+        <p class="text-sm font-extrabold text-slate-900 shrink-0">
+            Rp {{ number_format($car->price, 0, ',', '.') }}<span class="text-[11px] font-normal text-slate-500">/hr</span>
+        </p>
     </div>
 </div>

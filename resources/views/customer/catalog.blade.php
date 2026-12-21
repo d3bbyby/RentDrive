@@ -1,69 +1,185 @@
 @extends('layouts.app')
-@section('title', 'Katalog & Harga Rute — NusaDrive')
+@section('title', 'Katalog & Rute — RentDrive')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-    <div>
-        <h2 class="text-3xl font-extrabold text-slate-900">Katalog Armada & Harga Rute</h2>
-        <p class="text-slate-500 mt-1">Filter berdasarkan jenis mobil dan pilih rute perjalanan untuk melihat estimasi tarif.</p>
-    </div>
+<!-- HEADER HALAMAN BIRU-PUTIH -->
+<section class="bg-white border-b border-blue-100 py-10 sm:py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">Armada & Tarif Rute</p>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Katalog Mobil & Estimasi Rute</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+            Pilih golongan mobil, cari armada favoritmu, dan sesuaikan rute perjalanan untuk melihat estimasi tarif secara transparan.
+        </p>
 
-    <!-- Filter Jenis Mobil & Rute -->
-    <form method="GET" action="{{ route('catalog') }}" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Jenis Mobil</label>
-            <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                @foreach($categories as $cat)
-                    <option value="{{ $cat }}" {{ request('category', 'Semua') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Rute Perjalanan</label>
-            <select name="route_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                @foreach($routes as $r)
-                    <option value="{{ $r->id }}" {{ $selectedRoute->id === $r->id ? 'selected' : '' }}>
-                        {{ $r->name }} (+Rp {{ number_format($r->extra, 0, ',', '.') }})
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">
-            Tampilkan Harga
-        </button>
-    </form>
-
-    <!-- Info Rute Terpilih -->
-    <div class="bg-blue-50 border border-blue-200 text-blue-900 px-5 py-3.5 rounded-2xl text-sm flex flex-wrap items-center justify-between gap-2">
-        <span><strong>Rute Aktif:</strong> {{ $selectedRoute->name }} ({{ $selectedRoute->distance }} • {{ $selectedRoute->duration }})</span>
-        <span class="font-bold">Tambahan Rute: Rp {{ number_format($selectedRoute->extra, 0, ',', '.') }}</span>
-    </div>
-
-    <!-- Grid Mobil dengan Harga Sesuai Rute -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @forelse($cars as $car)
-            @php $totalPrice = $car->price + $selectedRoute->extra; @endphp
-            <div class="modern-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="relative h-48 bg-slate-100">
-                    <img src="{{ $car->image }}" alt="{{ $car->name }}" class="w-full h-full object-cover">
-                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-slate-800">{{ $car->category }}</span>
-                </div>
-                <div class="p-5 flex-1 flex flex-col">
-                    <p class="text-xs font-semibold text-brand-600 uppercase">{{ $car->brand }}</p>
-                    <h3 class="text-lg font-bold text-slate-900">{{ $car->name }}</h3>
-                    <p class="text-xs text-slate-500 mt-1">{{ $car->seats }} Kursi • {{ $car->transmission }}</p>
-                    <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <div>
-                            <p class="text-[11px] text-slate-400">Estimasi Rute Ini</p>
-                            <p class="text-base font-extrabold text-slate-900">Rp {{ number_format($totalPrice, 0, ',', '.') }}</p>
-                        </div>
-                        <a href="{{ route('booking.create', ['car_id' => $car->id, 'route_id' => $selectedRoute->id]) }}" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition">Pesan</a>
-                    </div>
+        <!-- PANEL FILTER & PILIHAN RUTE -->
+        <div class="mt-7 p-4 sm:p-5 rounded-3xl bg-blue-50/70 border border-blue-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <!-- Cari Mobil -->
+            <div class="lg:col-span-4">
+                <label for="catalog-search" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Cari Mobil / Merek
+                </label>
+                <div class="relative">
+                    <input id="catalog-search" type="text" placeholder="Contoh: Brio, Zenix, Civic..."
+                           class="w-full px-4 py-2.5 rounded-xl bg-white border border-blue-100 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
-        @empty
-            <p class="text-slate-500 col-span-full">Tidak ada mobil di kategori ini.</p>
-        @endforelse
+
+            <!-- Pilihan Rute / Durasi -->
+            <div class="lg:col-span-4">
+                <label for="catalog-route" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Pilih Rute Perjalanan
+                </label>
+                <select id="catalog-route"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-blue-100 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="1" data-label="Harian / Dalam Kota (1x Tarif Dasar)" selected>
+                        Harian / Dalam Kota (Malang & Batu)
+                    </option>
+                    <option value="1.25" data-label="Wisata Bromo / Sekitar Malang (+25%)">
+                        Wisata Bromo / Sekitar Malang
+                    </option>
+                    <option value="1.4" data-label="Antar Jemput Bandara Juanda / Surabaya (+40%)">
+                        Antar Jemput Bandara Juanda / Surabaya
+                    </option>
+                </select>
+            </div>
+
+            <!-- Filter Golongan -->
+            <div class="lg:col-span-4">
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Golongan Mobil
+                </span>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach(['Semua', 'City Car', 'MPV', 'Sedan', 'SUV'] as $cat)
+                        <button type="button" data-cat="{{ $cat }}"
+                                class="catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition {{ $cat === 'Semua' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600' }}">
+                            {{ $cat }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Rute Aktif -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <p>
+                Rute aktif: <strong id="active-route-label" class="text-blue-700">Harian / Dalam Kota (1x Tarif Dasar)</strong>
+            </p>
+            <p id="catalog-count" class="font-semibold text-slate-500">
+                Menampilkan {{ count($cars) }} armada
+            </p>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- GRID ARMADA -->
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach($cars as $car)
+            <div class="catalog-car-item"
+                 data-category="{{ $car->category }}"
+                 data-name="{{ strtolower($car->brand . ' ' . $car->name . ' ' . $car->category) }}"
+                 data-base-price="{{ $car->price }}">
+                @include('partials.car-card', ['car' => $car])
+            </div>
+        @endforeach
+    </div>
+
+    <!-- Pesan Jika Tidak Ada Hasil -->
+    <div id="catalog-empty" class="hidden text-center py-14 px-4 rounded-3xl bg-white border border-blue-100 mt-4">
+        <p class="text-base font-extrabold text-slate-900">Armada tidak ditemukan</p>
+        <p class="text-xs text-slate-500 mt-1">Coba pilih golongan lain atau hapus kata kunci pencarian.</p>
+        <button type="button" id="reset-catalog-btn"
+                class="mt-4 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+            Reset Filter
+        </button>
+    </div>
+</section>
 @endsection
+
+@push('scripts')
+<script>
+    const searchInput = document.getElementById('catalog-search');
+    const routeSelect = document.getElementById('catalog-route');
+    const activeRouteLabel = document.getElementById('active-route-label');
+    const catButtons = document.querySelectorAll('.catalog-cat-btn');
+    const carItems = document.querySelectorAll('.catalog-car-item');
+    const countText = document.getElementById('catalog-count');
+    const emptyBox = document.getElementById('catalog-empty');
+    const resetBtn = document.getElementById('reset-catalog-btn');
+
+    let selectedCategory = 'Semua';
+
+    function formatRupiah(num) {
+        return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function updateCatalog() {
+        const keyword = (searchInput.value || '').trim().toLowerCase();
+        const multiplier = parseFloat(routeSelect.value || '1');
+        const selectedOption = routeSelect.options[routeSelect.selectedIndex];
+        activeRouteLabel.textContent = selectedOption.dataset.label || selectedOption.text;
+
+        let visibleCount = 0;
+
+        carItems.forEach(item => {
+            const cat = item.dataset.category;
+            const name = item.dataset.name;
+            const basePrice = parseFloat(item.dataset.basePrice || '0');
+
+            const matchCat = selectedCategory === 'Semua' || cat === selectedCategory;
+            const matchSearch = !keyword || name.includes(keyword);
+            const show = matchCat && matchSearch;
+
+            item.classList.toggle('hidden', !show);
+
+            if (show) {
+                visibleCount++;
+                const estimated = basePrice * multiplier;
+                item.querySelectorAll('*').forEach(el => {
+                    if (el.children.length === 0 && el.textContent.includes('Rp ')) {
+                        const suffix = el.textContent.includes('/hr') ? '/hr' : '';
+                        el.textContent = formatRupiah(estimated) + suffix;
+                    }
+                });
+            }
+        });
+
+        countText.textContent = `Menampilkan ${visibleCount} armada`;
+        emptyBox.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    catButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectedCategory = btn.dataset.cat;
+            catButtons.forEach(b => {
+                const active = b.dataset.cat === selectedCategory;
+                b.className = `catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                    active
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600'
+                }`;
+            });
+            updateCatalog();
+        });
+    });
+
+    searchInput.addEventListener('input', updateCatalog);
+    routeSelect.addEventListener('change', updateCatalog);
+
+    resetBtn?.addEventListener('click', () => {
+        searchInput.value = '';
+        routeSelect.selectedIndex = 0;
+        selectedCategory = 'Semua';
+        catButtons.forEach(b => {
+            b.className = `catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                b.dataset.cat === 'Semua'
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                    : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600'
+            }`;
+        });
+        updateCatalog();
+    });
+
+    updateCatalog();
+</script>
+@endpush

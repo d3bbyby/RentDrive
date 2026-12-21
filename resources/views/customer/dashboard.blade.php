@@ -1,215 +1,202 @@
-
 @extends('layouts.app')
+@section('title', 'Riwayat & Dashboard — RentDrive')
 
-@section('title', 'Dashboard — RentDrive')
+@push('styles')
+<style>
+    @keyframes dashFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes dashGlowPulse {
+        0%, 100% {
+            transform: scale(1) translate(0, 0);
+            opacity: 0.75;
+        }
+        50% {
+            transform: scale(1.08) translate(-8px, 6px);
+            opacity: 1;
+        }
+    }
+
+    .dash-hero-in {
+        animation: dashFadeUp 0.5s ease both;
+    }
+
+    .dash-card-in {
+        animation: dashFadeUp 0.5s ease both;
+    }
+
+    .dash-card-in:nth-child(1) { animation-delay: 0.08s; }
+    .dash-card-in:nth-child(2) { animation-delay: 0.16s; }
+    .dash-card-in:nth-child(3) { animation-delay: 0.24s; }
+
+    .dash-glow {
+        animation: dashGlowPulse 6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dash-hero-in,
+        .dash-card-in,
+        .dash-glow {
+            animation: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+        }
+    }
+</style>
+@endpush
 
 @section('content')
-@php
-    $bookingList = collect($bookings);
-    $bookingCount = $bookingList->count();
-    $totalBooking = $bookingList->sum('total');
-@endphp
+<section class="bg-slate-50 py-8 sm:py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
-<div class="bg-slate-50 min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- BANNER KARTU MEMBULAT (GRADASI BIRU KE CYAN LEMBUT) -->
+        <div class="dash-hero-in relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 text-white p-6 sm:p-10 shadow-md">
+            <div class="dash-glow pointer-events-none -right-12 -top-12 w-56 h-56 rounded-full bg-white/15 blur-2xl absolute"></div>
 
-        {{-- Welcome Section --}}
-        <section class="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-7 sm:p-10 mb-8">
-            <div class="relative z-10 max-w-2xl">
-                <span class="text-blue-300 text-sm font-bold tracking-wider uppercase">
-                    Customer Dashboard
-                </span>
-
-                <h1 class="text-3xl sm:text-4xl font-extrabold mt-3">
-                    Halo, {{ Auth::user()->name }}!
-                </h1>
-
-                <p class="text-slate-300 mt-3 leading-relaxed">
-                    Selamat datang kembali di RentDrive.
-                    Pantau penyewaan dan temukan kendaraan untuk perjalanan berikutnya.
-                </p>
-
-                <div class="flex flex-wrap gap-3 mt-7">
-                    <a href="{{ route('booking.create') }}"
-                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
-                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                        Booking Mobil
-                    </a>
-
-                    <a href="{{ route('catalog') }}"
-                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition">
-                        <i data-lucide="car-front" class="w-4 h-4"></i>
-                        Jelajahi Armada
-                    </a>
-                </div>
-            </div>
-
-            <div class="absolute -right-12 -bottom-24 opacity-10">
-                <i data-lucide="car-front" class="w-80 h-80"></i>
-            </div>
-        </section>
-
-        {{-- Statistics --}}
-        <section class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-semibold text-slate-500">
-                            Total Penyewaan
-                        </p>
-                        <h2 class="text-3xl font-extrabold text-slate-900 mt-2">
-                            {{ $bookingCount }}
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Seluruh booking akun kamu
-                        </p>
-                    </div>
-
-                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                        <i data-lucide="calendar-check" class="w-6 h-6"></i>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-sm font-semibold text-slate-500">
-                            Total Nilai Penyewaan
-                        </p>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-                            Rp {{ number_format($totalBooking, 0, ',', '.') }}
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-1">
-                            Akumulasi nilai seluruh booking
-                        </p>
-                    </div>
-
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                        <i data-lucide="wallet" class="w-6 h-6"></i>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {{-- Booking History --}}
-        <section>
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">
-                        Aktivitas Akun
+            <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="max-w-2xl space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-extrabold uppercase tracking-wider text-blue-50">
+                        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                        Dashboard Penyewa RentDrive
                     </span>
-                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">
-                        Riwayat Penyewaan
-                    </h2>
-                    <p class="text-sm text-slate-500 mt-1">
-                        Pantau informasi seluruh penyewaan mobil kamu.
+
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        Halo, {{ auth()->user()->name ?? session('user_name') ?? 'Pengguna' }}!
+                    </h1>
+
+                    <p class="text-xs sm:text-base text-blue-50 leading-relaxed">
+                        Pantau status penyewaan Anda, lihat ringkasan transaksi, dan atur perjalanan berikutnya dengan lebih praktis.
                     </p>
                 </div>
 
-                <span class="text-sm font-semibold text-slate-500">
-                    {{ $bookingCount }} Booking
-                </span>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="{{ route('booking.create') }}"
+                       class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-blue-50 text-blue-700 text-xs sm:text-sm font-extrabold shadow-sm transition transform hover:-translate-y-0.5">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>Booking Mobil</span>
+                    </a>
+
+                    <a href="{{ route('catalog') }}"
+                       class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-800/40 hover:bg-blue-800/55 text-white border border-white/25 text-xs sm:text-sm font-bold transition transform hover:-translate-y-0.5">
+                        <i data-lucide="car" class="w-4 h-4"></i>
+                        <span>Jelajahi Armada</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KARTU STATISTIK RINGKAS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="dash-card-in modern-card group bg-gradient-to-br from-white to-blue-50/70 rounded-3xl border border-blue-200/80 p-6 shadow-sm flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Total Penyewaan</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $totalBookings ?? 0 }}</p>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Seluruh booking pada akun Anda</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+                    <i data-lucide="calendar-check-2" class="w-6 h-6"></i>
+                </div>
             </div>
 
-            <div class="space-y-4">
-                @forelse($bookings as $b)
-                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                            <div class="flex items-start gap-4">
-                                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                                    <i data-lucide="car-front" class="w-6 h-6"></i>
-                                </div>
+            <div class="dash-card-in modern-card group bg-gradient-to-br from-white to-cyan-50/70 rounded-3xl border border-cyan-200/80 p-6 shadow-sm flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-700">Total Nilai Penyewaan</p>
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                        Rp {{ number_format($totalSpent ?? 0, 0, ',', '.') }}
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Akumulasi nilai seluruh booking</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </div>
+            </div>
 
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="text-xs font-bold text-slate-400">
-                                            {{ $b->id }}
-                                        </span>
-
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            {{ $b->status }}
-                                        </span>
-                                    </div>
-
-                                    <h3 class="font-extrabold text-slate-900 mt-2">
-                                        {{ $b->carName }}
-                                    </h3>
-
-                                    <p class="text-xs text-slate-500 mt-1">
-                                        {{ $b->start }} s/d {{ $b->end }}
-                                    </p>
-
-                                    <div class="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-xs text-slate-500">
-                                        <span class="flex items-center gap-1.5">
-                                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-                                            {{ $b->days }} hari
-                                        </span>
-
-                                        <span class="flex items-center gap-1.5">
-                                            <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
-                                            {{ $b->paymentMethod }}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="sm:text-right sm:border-l sm:border-slate-100 sm:pl-6">
-                                <p class="text-xs text-slate-400 font-semibold">
-                                    Total Penyewaan
-                                </p>
-                                <p class="text-xl font-extrabold text-slate-900 mt-1">
-                                    Rp {{ number_format($b->total, 0, ',', '.') }}
-                                </p>
-                                <p class="text-xs text-slate-500 mt-1">
-                                    DP: Rp {{ number_format($b->dp, 0, ',', '.') }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center">
-                        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
-                            <i data-lucide="calendar-x" class="w-8 h-8"></i>
-                        </div>
-
-                        <h3 class="font-bold text-slate-900 mt-5">
-                            Belum Ada Penyewaan
-                        </h3>
-
-                        <p class="text-sm text-slate-500 mt-2 max-w-sm mx-auto">
-                            Kamu belum memiliki riwayat booking.
-                            Yuk, temukan mobil yang cocok untuk perjalananmu.
+            <a href="{{ route('info') }}"
+               class="dash-card-in modern-card group bg-gradient-to-br from-white to-sky-50/80 rounded-3xl border border-sky-200/80 p-6 shadow-sm flex flex-col justify-between transition">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-sky-700">Panduan & Syarat</p>
+                        <p class="text-lg font-extrabold text-slate-900 mt-1.5 group-hover:text-blue-700 transition">
+                            Pusat Informasi Rental
                         </p>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            Cek syarat lepas kunci, aturan DP, dan FAQ.
+                        </p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
 
-                        <a href="{{ route('catalog') }}"
-                           class="inline-flex items-center gap-2 mt-6 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
-                            Jelajahi Mobil
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <!-- DAFTAR RIWAYAT PENYEWAAN -->
+        <div class="dash-card-in bg-white rounded-3xl border border-blue-200/70 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Aktivitas Terbaru</p>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Riwayat Penyewaan Anda</h2>
+                </div>
+                <a href="{{ route('packages') }}" class="text-xs sm:text-sm font-bold text-blue-700 hover:underline">
+                    Lihat Paket Hemat →
+                </a>
+            </div>
+
+            @if(!empty($bookings) && count($bookings) > 0)
+                <div class="mt-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px] tracking-wider">
+                                <th class="py-3 pr-4">Armada</th>
+                                <th class="py-3 px-4">Tanggal Sewa</th>
+                                <th class="py-3 px-4">Lokasi Jemput</th>
+                                <th class="py-3 pl-4 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            @foreach($bookings as $b)
+                                <tr class="hover:bg-blue-50/40 transition">
+                                    <td class="py-3.5 pr-4 font-bold text-slate-900">{{ $b->car_name ?? 'Armada RentDrive' }}</td>
+                                    <td class="py-3.5 px-4">{{ $b->start_date ?? '-' }} s/d {{ $b->end_date ?? '-' }}</td>
+                                    <td class="py-3.5 px-4">{{ $b->pickup_location ?? '-' }}</td>
+                                    <td class="py-3.5 pl-4 text-right">
+                                        <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                            {{ $b->status ?? 'Terjadwal' }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="py-10 sm:py-12 text-center max-w-md mx-auto space-y-3">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto float-slow">
+                        <i data-lucide="car-front" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Belum Ada Riwayat Penyewaan</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Mulai pesan kendaraan pilihan Anda untuk perjalanan harian, wisata keluarga, maupun antar-jemput bandara.
+                    </p>
+                    <div class="pt-2">
+                        <a href="{{ route('booking.create') }}"
+                           class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition transform hover:-translate-y-0.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Buat Booking Pertama</span>
                         </a>
                     </div>
-                @endforelse
-            </div>
-        </section>
-
-        {{-- Bottom CTA --}}
-        <section class="mt-10 rounded-2xl border border-blue-100 bg-blue-50 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div>
-                <h3 class="text-lg font-extrabold text-slate-900">
-                    Punya rencana perjalanan berikutnya?
-                </h3>
-                <p class="text-sm text-slate-600 mt-1">
-                    Temukan kendaraan yang sesuai dengan kebutuhanmu di RentDrive.
-                </p>
-            </div>
-
-            <a href="{{ route('catalog') }}"
-               class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shrink-0">
-                Lihat Katalog
-                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-            </a>
-        </section>
+                </div>
+            @endif
+        </div>
 
     </div>
-</div>
+</section>
 @endsection
