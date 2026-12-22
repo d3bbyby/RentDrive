@@ -131,7 +131,7 @@ class CustomerController extends Controller
         return view('customer.packages', compact('packages'));
     }
 
-    /**
+   /**
      * Halaman daftar supir.
      */
     public function drivers()
@@ -140,11 +140,13 @@ class CustomerController extends Controller
             return (object) [
                 'id' => $sopir->id,
                 'name' => $sopir->nama_sopir,
-                'experience' => 'Tim RentDrive',
-                'languages' => 'Indonesia',
-                'rating' => '—',
+                'nama_sopir' => $sopir->nama_sopir,
+                'phone' => $sopir->phone,
+                'no_sim' => $sopir->no_sim,
+                'tarif_per_hari' => $sopir->tarif_per_hari,
+                'alamat' => $sopir->alamat,
                 'status' => $sopir->status,
-                'speciality' => 'Malang, Batu & perjalanan luar kota',
+                'foto' => $sopir->foto,
                 'photo' => $sopir->foto ? asset('storage/' . $sopir->foto) : asset('images/cars/driver-placeholder.svg'),
             ];
         });

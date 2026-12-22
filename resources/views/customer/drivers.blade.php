@@ -1,146 +1,209 @@
 @extends('layouts.app')
 @section('title', 'Data Supir — RentDrive')
 
+@push('styles')
+<style>
+    @keyframes driverFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .driver-card-in {
+        animation: driverFadeUp 0.45s ease both;
+    }
+
+    .driver-banner {
+        background: linear-gradient(120deg, #e0f2fe 0%, #f0f9ff 52%, #e0f7fa 100%);
+    }
+
+    .driver-accent {
+        background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 55%, #14b8a6 100%);
+    }
+
+    .driver-item-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .driver-item-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px -12px rgba(2, 132, 199, 0.18);
+        border-color: #7dd3fc;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .driver-card-in,
+        .driver-item-card {
+            animation: none !important;
+            transition: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
-<!-- HEADER HALAMAN SUPIR (BIRU - PUTIH) -->
-<section class="bg-white border-b border-blue-100 py-10 sm:py-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">Tim Pengemudi Terpercaya</p>
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Data Supir Profesional</h1>
-            <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
-                Pengemudi berpengalaman, ramah, dan menguasai rute perjalanan wisata, dinas, maupun antar-jemput bandara.
-            </p>
-        </div>
+@php
+    $driverCollection = collect($drivers ?? ($sopir ?? []));
+    $availableCount = $driverCollection->filter(function ($item) {
+        $st = strtolower((string) ($item->status ?? 'Tersedia'));
+        return in_array($st, ['tersedia', 'available'], true);
+    })->count();
+@endphp
 
-        <!-- Filter Status & Pencarian -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <input id="driver-search" type="text" placeholder="Cari nama atau keahlian..."
-                   class="px-3.5 py-2 rounded-xl bg-blue-50/60 border border-blue-100 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+<section class="bg-slate-50 py-8 sm:py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <div class="flex flex-wrap gap-1.5">
-                @foreach(['Semua', 'Tersedia', 'Bertugas'] as $st)
-                    <button type="button" data-driver-status="{{ $st }}"
-                            class="driver-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition {{ $st === 'Semua' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600' }}">
-                        {{ $st }}
-                    </button>
-                @endforeach
+        <!-- HEADER HALAMAN SUPIR -->
+        <div class="driver-card-in driver-banner relative overflow-hidden rounded-3xl border border-sky-200/90 shadow-2xs">
+            <div class="h-1.5 w-full driver-accent"></div>
+            <div class="pointer-events-none -right-12 -top-12 w-52 h-52 rounded-full bg-sky-200/40 blur-2xl absolute"></div>
+
+            <div class="relative px-6 py-5 sm:px-8 sm:py-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div class="space-y-2 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold uppercase tracking-wider">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-600"></i>
+                        Tim Pengemudi RentDrive
+                    </span>
+
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                        Pilihan <span class="bg-gradient-to-r from-sky-600 to-teal-600 bg-clip-text text-transparent">Supir</span> Berpengalaman
+                    </h1>
+
+                    <p class="text-xs sm:text-base text-slate-700 leading-relaxed">
+                        Pilih pengemudi yang siap menemani perjalanan dalam kota Malang, wisata Batu &amp; sekitarnya, maupun rute luar kota dengan aman dan nyaman.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 shrink-0">
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                        <span class="rounded-xl bg-white border border-sky-200 px-3.5 py-2 text-slate-700 shadow-2xs">
+                            Total <b class="text-slate-900">{{ $driverCollection->count() }}</b> sopir
+                        </span>
+                        <span class="rounded-xl bg-white border border-teal-200 px-3.5 py-2 text-teal-700 shadow-2xs">
+                            Tersedia <b>{{ $availableCount }}</b>
+                        </span>
+                    </div>
+
+                    <a href="{{ route('booking.create') }}"
+                       class="inline-flex w-fit items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-teal-600 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm shadow-sky-600/20 transition transform hover:-translate-y-0.5">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>Booking Langsung</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
-</section>
 
-<!-- GRID KARTU SUPIR -->
-<section class="bg-blue-50/40 py-12 sm:py-16">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="drivers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($drivers as $d)
-                @php $isAvailable = ($d->status ?? '') === 'Tersedia'; @endphp
-                <div class="driver-card-item modern-card group bg-white rounded-3xl border border-blue-100/90 shadow-sm overflow-hidden flex flex-col"
-                     data-status="{{ $d->status ?? 'Tersedia' }}"
-                     data-search="{{ strtolower(($d->name ?? '') . ' ' . ($d->speciality ?? '') . ' ' . ($d->languages ?? '')) }}">
+        <!-- GRID KARTU DATA SUPIR -->
+        @if($driverCollection->count() > 0)
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($driverCollection as $idx => $driver)
+                    @php
+                        $driverName = $driver->nama_sopir ?? $driver->name ?? 'Nama Supir';
+                        $status = $driver->status ?? 'Tersedia';
+                        $isAvailable = in_array(strtolower((string) $status), ['tersedia', 'available'], true);
 
-                    <!-- Foto Supir: Wajah Kelihatan Jelas & Utuh -->
-                    <div class="relative aspect-[4/3] sm:h-72 w-full overflow-hidden bg-slate-100 border-b border-blue-100/70">
-                        <img src="{{ $d->photo }}"
-                             alt="{{ $d->name }}"
-                             class="w-full h-full object-cover object-[50%_20%] group-hover:scale-105 transition duration-500">
+                        $rawPhoto = $driver->foto ?? $driver->photo ?? $driver->photo_url ?? $driver->image ?? null;
+                        if ($rawPhoto) {
+                            $photo = \Illuminate\Support\Str::startsWith($rawPhoto, ['http://', 'https://', '/'])
+                                ? $rawPhoto
+                                : asset('storage/' . ltrim($rawPhoto, '/'));
+                        } else {
+                            $photo = asset('images/cars/driver-placeholder.svg');
+                        }
 
-                        <div class="absolute top-3 right-3">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold backdrop-blur-md border {{ $isAvailable ? 'bg-emerald-50/95 text-emerald-700 border-emerald-200' : 'bg-amber-50/95 text-amber-700 border-amber-200' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $isAvailable ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                {{ $d->status }}
-                            </span>
-                        </div>
-                    </div>
+                        $phone = $driver->phone ?? '-';
+                        $noSim = $driver->no_sim ?? '-';
+                        $tarif = $driver->tarif_per_hari ?? null;
+                        $alamat = $driver->alamat ?? null;
+                    @endphp
 
-                    <!-- Informasi Supir -->
-                    <div class="p-5 flex-1 flex flex-col">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h2 class="text-lg font-extrabold text-slate-900 leading-snug">{{ $d->name }}</h2>
-                                <p class="text-xs font-bold text-blue-600 mt-0.5">{{ $d->speciality }}</p>
-                            </div>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold shrink-0">
-                                ★ {{ $d->rating ?? '4.9' }}
-                            </span>
-                        </div>
-
-                        <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-slate-400 font-medium">Pengalaman</span>
-                                <span class="font-bold text-slate-800">{{ $d->experience }}</span>
-                            </div>
-                            @if(!empty($d->languages))
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-slate-400 font-medium">Bahasa</span>
-                                    <span class="font-bold text-slate-800 text-right">{{ $d->languages }}</span>
+                    <article class="driver-card-in driver-item-card modern-card group bg-white rounded-3xl border border-sky-200/80 p-6 shadow-sm flex flex-col justify-between"
+                             style="animation-delay: {{ min($idx * 70, 350) }}ms;">
+                        <div>
+                            <!-- Foto Wajah Bulat Fokus Bagian Atas + Status -->
+                            <div class="flex flex-col items-center text-center pb-5 border-b border-slate-100">
+                                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-br from-sky-500 via-blue-500 to-teal-500 shadow-sm">
+                                    <div class="w-full h-full rounded-full overflow-hidden bg-sky-50 flex items-center justify-center relative">
+                                        <img src="{{ $photo }}"
+                                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                             alt="Foto wajah {{ $driverName }}"
+                                             class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105">
+                                        <span class="hidden text-lg font-extrabold text-sky-700 select-none">
+                                            {{ strtoupper(substr($driverName, 0, 2)) }}
+                                        </span>
+                                    </div>
                                 </div>
-                            @endif
+
+                                <span class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold
+                                    {{ $isAvailable
+                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                        : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                                    <span class="w-2 h-2 rounded-full {{ $isAvailable ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                                    {{ $status }}
+                                </span>
+
+                                <h2 class="mt-2.5 text-lg sm:text-xl font-extrabold text-slate-900">
+                                    {{ $driverName }}
+                                </h2>
+                            </div>
+
+                            <!-- Data Input Form Admin -->
+                            <dl class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                                <div class="flex items-center justify-between gap-3">
+                                    <dt class="text-slate-500 font-medium">Nomor telepon</dt>
+                                    <dd class="font-bold text-slate-900 text-right">{{ $phone }}</dd>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <dt class="text-slate-500 font-medium">Nomor SIM</dt>
+                                    <dd class="font-bold text-slate-900 text-right">{{ $noSim }}</dd>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <dt class="text-slate-500 font-medium">Tarif per hari</dt>
+                                    <dd class="font-extrabold text-sky-700 text-right">
+                                        @if(!is_null($tarif) && $tarif !== '')
+                                            Rp {{ number_format((float) $tarif, 0, ',', '.') }}
+                                        @else
+                                            -
+                                        @endif
+                                    </dd>
+                                </div>
+                                @if(!empty($alamat))
+                                    <div class="pt-2 border-t border-slate-100">
+                                        <dt class="text-slate-500 font-medium text-xs mb-0.5">Alamat</dt>
+                                        <dd class="text-xs font-semibold text-slate-700 leading-relaxed">{{ $alamat }}</dd>
+                                    </div>
+                                @endif
+                            </dl>
                         </div>
 
-                        <div class="mt-auto pt-4">
-                            <a href="{{ route('booking.create', ['driver' => $d->name]) }}"
-                               class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-bold transition {{ $isAvailable ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20' : 'bg-blue-50 hover:bg-blue-100 text-blue-700' }}">
-                                <span>{{ $isAvailable ? 'Pilih Supir Ini' : 'Cek Jadwal Booking' }}</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </div>
-                    </div>
+                        <!-- Tombol Pilih Supir -->
+                        <a href="{{ route('booking.create', ['driver' => $driver->id ?? $driverName]) }}"
+                           class="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-teal-600 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm shadow-sky-600/20 transition transform group-hover:-translate-y-0.5">
+                            <span>Pilih Supir Ini</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <div class="bg-white rounded-3xl border border-sky-200/80 p-10 text-center space-y-3 shadow-sm">
+                <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="users" class="w-7 h-7"></i>
                 </div>
-            @endforeach
-        </div>
+                <h2 class="text-lg font-extrabold text-slate-900">Data Supir Belum Tersedia</h2>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                    Silakan hubungi tim RentDrive melalui WhatsApp untuk penjadwalan pengemudi sesuai rute perjalanan Anda.
+                </p>
+            </div>
+        @endif
 
-        <div id="drivers-empty" class="hidden text-center py-12 px-4 rounded-3xl bg-white border border-blue-100 mt-4">
-            <p class="text-base font-extrabold text-slate-900">Supir tidak ditemukan</p>
-            <p class="text-xs text-slate-500 mt-1">Coba ubah filter status atau kata kunci pencarian.</p>
-        </div>
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-    const driverSearch = document.getElementById('driver-search');
-    const driverFilterBtns = document.querySelectorAll('.driver-filter-btn');
-    const driverCards = document.querySelectorAll('.driver-card-item');
-    const driversEmpty = document.getElementById('drivers-empty');
-
-    let activeDriverStatus = 'Semua';
-
-    function filterDrivers() {
-        const q = (driverSearch?.value || '').trim().toLowerCase();
-        let shown = 0;
-
-        driverCards.forEach(card => {
-            const st = card.dataset.status;
-            const hay = card.dataset.search || '';
-            const matchSt = activeDriverStatus === 'Semua' || st === activeDriverStatus;
-            const matchQ = !q || hay.includes(q);
-            const visible = matchSt && matchQ;
-
-            card.classList.toggle('hidden', !visible);
-            if (visible) shown++;
-        });
-
-        driversEmpty?.classList.toggle('hidden', shown > 0);
-    }
-
-    driverFilterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            activeDriverStatus = btn.dataset.driverStatus;
-            driverFilterBtns.forEach(b => {
-                const active = b.dataset.driverStatus === activeDriverStatus;
-                b.className = `driver-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
-                    active
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600'
-                }`;
-            });
-            filterDrivers();
-        });
-    });
-
-    driverSearch?.addEventListener('input', filterDrivers);
-</script>
-@endpush
