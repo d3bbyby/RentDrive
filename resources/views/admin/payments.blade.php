@@ -10,7 +10,11 @@
             <div>
                 <span class="text-xs font-extrabold text-blue-600">{{ $pay->kode_pembayaran }} • {{ $pay->metode_pembayaran }}</span>
                 <h3 class="font-bold text-slate-900">Rp {{ number_format($pay->jumlah_bayar, 0, ',', '.') }} ({{ $pay->jenis_pembayaran }})</h3>
+                <p class="text-xs text-slate-500 mt-1">Booking: <strong>{{ $pay->penyewaan->kode_booking ?? '-' }}</strong> · {{ $pay->penyewaan->user->name ?? 'Customer' }} · {{ $pay->penyewaan->mobil->nama_mobil ?? 'Mobil' }}</p>
                 <p class="text-xs text-slate-500">Status saat ini: <strong>{{ $pay->status_pembayaran }}</strong></p>
+                @if($pay->bukti_transfer)
+                    <a href="{{ asset('storage/' . $pay->bukti_transfer) }}" target="_blank" rel="noopener" class="inline-flex mt-2 text-xs font-bold text-blue-700 hover:underline">Lihat bukti transfer</a>
+                @endif
             </div>
             <form action="{{ route('admin.payment.verify', $pay->id) }}" method="POST" class="flex items-center gap-2">
                 @csrf

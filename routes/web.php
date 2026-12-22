@@ -23,6 +23,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking', [CustomerController::class, 'storeBooking'])
         ->name('booking.store');
 
+    Route::post('/booking/{penyewaan}/pembayaran', [CustomerController::class, 'storePayment'])
+        ->name('booking.payment.store');
+
     Route::get('/dashboard-saya', [CustomerController::class, 'dashboard'])
         ->name('dashboard');
 });

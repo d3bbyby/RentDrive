@@ -337,16 +337,22 @@
                 <div class="lg:col-span-7 rounded-2xl bg-slate-50/90 border border-blue-100 p-5 sm:p-6">
                     <h3 class="text-lg font-extrabold text-slate-900">Kirim Pertanyaan Cepat</h3>
                     <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-                        Isi detail pertanyaan di bawah ini untuk langsung diarahkan ke chat WhatsApp RentDrive.
+                        Pesan akan tersimpan di dashboard admin. Setelah terkirim, Anda juga bisa meneruskannya ke WhatsApp.
                     </p>
 
-                    <form id="quick-ask-form" class="mt-4 space-y-4">
+                    @if($errors->any())
+                        <div class="mt-3 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700">
+                            @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+                        </div>
+                    @endif
+                    <form id="quick-ask-form" method="POST" action="{{ route('contact.store') }}" class="mt-4 space-y-4">
+                        @csrf
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="ask-name" class="block text-xs font-bold text-slate-800 mb-1.5">
                                     Nama Anda <span class="text-rose-600">*</span>
                                 </label>
-                                <input id="ask-name" type="text" required placeholder="Contoh: Budi Santoso"
+                                <input id="ask-name" name="nama" type="text" value="{{ old('nama', auth()->user()->name ?? '') }}" required placeholder="Contoh: Budi Santoso"
                                        class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600">
                             </div>
 
@@ -354,7 +360,7 @@
                                 <label for="ask-topic" class="block text-xs font-bold text-slate-800 mb-1.5">
                                     Topik Pertanyaan
                                 </label>
-                                <select id="ask-topic"
+                                <select id="ask-topic" name="subjek"
                                         class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600">
                                     <option value="Ketersediaan Armada & Tarif">Ketersediaan Armada & Tarif</option>
                                     <option value="Syarat Lepas Kunci & DP">Syarat Lepas Kunci & DP</option>
@@ -365,24 +371,31 @@
                         </div>
 
                         <div>
+                            <label for="ask-email" class="block text-xs font-bold text-slate-800 mb-1.5">Email <span class="text-rose-600">*</span></label>
+                            <input id="ask-email" name="email" type="email" required value="{{ old('email', auth()->user()->email ?? '') }}" placeholder="nama@email.com" class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900">
+                        </div>
+
+                        <div>
                             <label for="ask-message" class="block text-xs font-bold text-slate-800 mb-1.5">
                                 Pesan / Pertanyaan <span class="text-rose-600">*</span>
                             </label>
-                            <textarea id="ask-message" rows="3" required
+                            <textarea id="ask-message" name="pesan" rows="3" required
                                       placeholder="Tuliskan tanggal sewa, jenis mobil/paket, atau pertanyaan Anda..."
                                       class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600"></textarea>
                         </div>
 
                         <div id="ask-feedback" role="status" aria-live="polite"
-                             class="hidden rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-blue-800">
-                        </div>
+                             class="hidden rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-blue-800"></div>
+                        @if(session('whatsapp_url'))
+                            <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:underline">Teruskan pesan ke WhatsApp</a>
+                        @endif
 
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <span class="text-xs text-slate-600">Gratis konsultasi • Tanpa biaya tanya</span>
                             <button type="submit"
                                     class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-blue-600/20 transition transform hover:-translate-y-0.5">
                                 <i data-lucide="send" class="w-4 h-4"></i>
-                                <span>Kirim via WhatsApp</span>
+                                <span>Kirim ke Admin</span>
                             </button>
                         </div>
                     </form>
@@ -398,10 +411,6 @@
 <script>
     const topicSelect = document.getElementById('ask-topic');
     const messageInput = document.getElementById('ask-message');
-    const nameInput = document.getElementById('ask-name');
-    const askForm = document.getElementById('quick-ask-form');
-    const feedbackBox = document.getElementById('ask-feedback');
-
     document.querySelectorAll('.quick-topic-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const topic = btn.dataset.quickTopic;
@@ -409,29 +418,15 @@
             if (messageInput && !messageInput.value.trim()) {
                 messageInput.value = `Halo RentDrive, saya ingin tanya mengenai ${topic.toLowerCase()}.`;
             }
-            if (feedbackBox) {
-                feedbackBox.textContent = `Topik dipilih: ${topic}. Silakan lengkapi nama dan pesan Anda.`;
-                feedbackBox.classList.remove('hidden');
-            }
             messageInput?.focus();
         });
     });
-
-    askForm?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = nameInput?.value.trim() || 'Pelanggan';
-        const topic = topicSelect?.value || 'Pertanyaan Umum';
-        const msg = messageInput?.value.trim() || '';
-
-        const text = `Halo RentDrive, saya *${name}*.\nTopik: *${topic}*\nPertanyaan: ${msg}`;
-        const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(text)}`;
-
+    @if(session('success'))
+        const feedbackBox = document.getElementById('ask-feedback');
         if (feedbackBox) {
-            feedbackBox.textContent = 'Membuka chat WhatsApp dengan pesan yang sudah disiapkan...';
+            feedbackBox.textContent = @json(session('success'));
             feedbackBox.classList.remove('hidden');
         }
-
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-    });
+    @endif
 </script>
 @endpush

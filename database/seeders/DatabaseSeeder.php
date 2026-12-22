@@ -28,10 +28,10 @@ class DatabaseSeeder extends Seeder
         }
 
         User::updateOrCreate(
-            ['email' => 'admin@rentdrive.com'],
+            ['email' => 'admin@rentdrive.id'],
             [
                 'name' => 'Administrator',
-                'password' => 'Admin12345',
+                'password' => 'admin123',
                 'role' => 'admin',
                 'is_active' => true,
             ]

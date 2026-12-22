@@ -24,10 +24,17 @@ class AdminController extends Controller
     public function dashboard()
     {
         try {
+            $mobilDisewaIds = Penyewaan::whereIn('status_booking', ['Dikonfirmasi', 'Sedang Berjalan'])
+                ->whereDate('tanggal_mulai', '<=', now()->toDateString())
+                ->whereDate('tanggal_selesai', '>=', now()->toDateString())
+                ->pluck('mobil_id')
+                ->merge(Mobil::where('status', 'Disewa')->pluck('id'))
+                ->unique();
+
             $stats = [
                 'total_mobil' => Mobil::count(),
                 'sopir_tersedia' => Sopir::where('status', 'Tersedia')->count(),
-                'mobil_disewa' => Mobil::where('status', 'Disewa')->count(),
+                'mobil_disewa' => $mobilDisewaIds->count(),
                 'booking_menunggu' => Penyewaan::where('status_booking', 'Menunggu Konfirmasi')->count(),
                 'total_pelanggan' => User::where('role', 'customer')->count(),
                 'pendapatan' => Pembayaran::whereIn('status_pembayaran', ['DP Terverifikasi', 'Lunas'])->sum('jumlah_bayar'),

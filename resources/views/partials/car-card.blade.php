@@ -24,6 +24,19 @@
                     <p class="text-[11px] text-slate-200 mt-1 line-clamp-2">
                         {{ $car->desc ?? 'Armada nyaman dan terawat untuk perjalanan harian maupun wisata.' }}
                     </p>
+                    @if($car->status === 'Sedang Disewa')
+                        <div class="mt-2 rounded-xl bg-amber-500/15 border border-amber-300/30 px-3 py-2 text-[11px] text-amber-100">
+                            <strong class="block text-white">Sedang disewa</strong>
+                            @if($car->rental_start && $car->rental_end)
+                                Digunakan {{ $car->rental_days }} hari, {{ $car->rental_start }} – {{ $car->rental_end }}.
+                            @else
+                                Unit sedang tidak tersedia. Silakan cek tanggal lain.
+                            @endif
+                            @if($car->rental_location)
+                                <span class="block mt-0.5">Lokasi jemput: {{ $car->rental_location }}</span>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Spesifikasi Ringkas -->
@@ -49,10 +62,11 @@
                             Rp {{ number_format($car->price, 0, ',', '.') }}<span class="text-[11px] font-normal text-blue-200">/hari</span>
                         </p>
                     </div>
-                    <a href="{{ route('booking.create', ['car_id' => $car->id]) }}"
-                       class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition">
-                        Pesan
-                    </a>
+                    @if($car->status === 'Tersedia')
+                        <a href="{{ route('booking.create', ['car_id' => $car->id]) }}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition">Pesan</a>
+                    @else
+                        <span class="px-4 py-2 rounded-xl bg-slate-500 text-white text-xs font-bold cursor-not-allowed">Tidak tersedia</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -63,6 +77,9 @@
         <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 truncate">{{ $car->brand }}</p>
             <h3 class="text-base font-extrabold text-slate-900 truncate">{{ $car->name }}</h3>
+            @if($car->status === 'Sedang Disewa' && $car->rental_end)
+                <p class="text-[11px] text-amber-700 font-semibold mt-1">Sedang disewa sampai {{ $car->rental_end }} · {{ $car->rental_days }} hari</p>
+            @endif
         </div>
         <p class="text-sm font-extrabold text-slate-900 shrink-0">
             Rp {{ number_format($car->price, 0, ',', '.') }}<span class="text-[11px] font-normal text-slate-500">/hr</span>

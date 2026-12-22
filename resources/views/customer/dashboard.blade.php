@@ -56,6 +56,12 @@
 @section('content')
 <section class="bg-slate-50 py-8 sm:py-12">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        @if(session('success'))
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+        @endif
 
         <!-- BANNER KARTU MEMBULAT (GRADASI BIRU KE CYAN LEMBUT) -->
         <div class="dash-hero-in relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 text-white p-6 sm:p-10 shadow-md">
@@ -197,6 +203,72 @@
             @endif
         </div>
 
+        <!-- PEMBAYARAN BOOKING -->
+        <div class="dash-card-in bg-white rounded-3xl border border-blue-200/70 p-6 sm:p-8 shadow-sm">
+            <div class="pb-4 border-b border-slate-100">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Tagihan & Pembayaran</p>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-1">Pembayaran Penyewaan</h2>
+                <p class="text-sm text-slate-500 mt-1">Kirim bukti transfer untuk DP 30% atau pembayaran penuh. Admin akan memverifikasi pembayaran Anda.</p>
+                <div class="mt-3 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3 text-xs text-blue-900">
+                    <strong>Informasi rekening / QRIS:</strong>
+                    <span>{{ $bankInfo ?: 'Silakan hubungi admin RentDrive untuk memperoleh detail rekening atau QRIS sebelum transfer.' }}</span>
+                </div>
+            </div>
+            <div class="mt-5 space-y-4">
+                @forelse($bookings as $booking)
+                    @php
+                        $sisaBayar = max(0, (float) $booking->total - (float) $booking->paid_total);
+                    @endphp
+                    <div class="rounded-2xl border border-slate-200 p-4 sm:p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-blue-700">{{ $booking->id }}</p>
+                                <h3 class="font-extrabold text-slate-900 mt-1">{{ $booking->car_name }}</h3>
+                                <p class="text-xs text-slate-500 mt-1">{{ $booking->start_date }} – {{ $booking->end_date }} · {{ $booking->duration }} hari</p>
+                                <p class="text-xs text-slate-500">Total tagihan: <strong class="text-slate-800">Rp {{ number_format($booking->total, 0, ',', '.') }}</strong></p>
+                                <p class="text-xs text-slate-500">Sudah terverifikasi: Rp {{ number_format($booking->paid_total, 0, ',', '.') }} · Sisa: <strong class="text-slate-800">Rp {{ number_format($sisaBayar, 0, ',', '.') }}</strong></p>
+                            </div>
+                            <span class="rounded-full px-3 py-1 text-xs font-bold {{ $booking->payment_status === 'Lunas' || $sisaBayar <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $sisaBayar <= 0 ? 'Lunas' : $booking->payment_status }}</span>
+                        </div>
+                        @if($sisaBayar > 0 && !in_array($booking->payment_status, ['Menunggu Verifikasi']))
+                            <form method="POST" enctype="multipart/form-data" action="{{ route('booking.payment.store', $booking->booking_id) }}" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                @csrf
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Jenis pembayaran</label>
+                                    <select name="jenis_pembayaran" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
+                                        @if($booking->paid_total > 0)
+                                            <option value="Pelunasan">Pelunasan sisa</option>
+                                        @else
+                                            <option value="DP">DP 30% (Rp {{ number_format(min($sisaBayar, (float)$booking->total * .30), 0, ',', '.') }})</option>
+                                            <option value="Bayar Penuh">Bayar penuh</option>
+                                        @endif
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Metode</label>
+                                    <select name="metode_pembayaran" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
+                                        <option value="Transfer Bank">Transfer Bank</option>
+                                        <option value="QRIS">QRIS</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Bukti transfer (JPG/PNG)</label>
+                                    <input type="file" name="bukti_transfer" accept="image/*" required class="w-full text-xs">
+                                </div>
+                                <button type="submit" class="sm:col-span-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 text-sm font-bold">Kirim bukti pembayaran</button>
+                            </form>
+                        @elseif($booking->payment_status === 'Menunggu Verifikasi')
+                            <p class="mt-3 text-xs text-amber-700">Bukti pembayaran sudah dikirim. Tunggu admin memverifikasi sebelum mengirim pembayaran berikutnya.</p>
+                        @else
+                            <p class="mt-3 text-xs text-emerald-700 font-bold">Pembayaran booking ini sudah lunas.</p>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">Belum ada booking yang perlu dibayar.</p>
+                @endforelse
+            </div>
+        </div>
     </div>
+
 </section>
 @endsection

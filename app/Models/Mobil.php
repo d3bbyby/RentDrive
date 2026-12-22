@@ -36,4 +36,14 @@ class Mobil extends Model
     {
         return $this->hasMany(Penyewaan::class, 'mobil_id');
     }
+
+    /** Penyewaan yang sedang aktif pada hari ini. */
+    public function activeRental(): HasMany
+    {
+        return $this->hasMany(Penyewaan::class, 'mobil_id')
+            ->whereIn('status_booking', ['Dikonfirmasi', 'Sedang Berjalan'])
+            ->whereDate('tanggal_mulai', '<=', now()->toDateString())
+            ->whereDate('tanggal_selesai', '>=', now()->toDateString())
+            ->latest('tanggal_mulai');
+    }
 }
