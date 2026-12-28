@@ -3,50 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'RentDrive — Rental Mobil Modern')</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
-                    colors: {
-                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>@yield('title', 'RentDrive — Rental Mobil Malang & Batu')</title>
+    @include('partials.theme')
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-
-        /* Fokus keyboard jelas untuk aksesibilitas */
-        a:focus-visible,
-        button:focus-visible,
-        input:focus-visible,
-        select:focus-visible,
-        textarea:focus-visible {
-            outline: 3px solid #2563eb;
-            outline-offset: 2px;
-        }
-
-        .modern-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-        }
-        .modern-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -18px rgba(37, 99, 235, 0.16);
-            border-color: #93c5fd;
-        }
-
         /* Animasi muncul halus (selalu terlihat meski observer belum terpicu) */
         @keyframes revealSoft {
             from { transform: translateY(10px); }
@@ -116,30 +76,12 @@
             animation: sheenSweep 0.85s ease forwards;
         }
 
-        /* Orbit & float hero */
-        @keyframes slowSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .orbit-spin { animation: slowSpin 26s linear infinite; }
-
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .float-slow { animation: floatSlow 5s ease-in-out infinite; }
-
-        /* Hormati preferensi pengurangan gerak pengguna */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-                transform: none !important;
-            }
-        }
     </style>
+    @stack('styles')
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+<body data-page="{{ Route::currentRouteName() }}" class="rd-site min-h-screen flex flex-col bg-ink-50 text-ink-900">
 
     @include('partials.navbar')
 
@@ -162,7 +104,12 @@
         <i data-lucide="message-circle" class="w-6 h-6"></i>
     </a>
 
+    @unless(request()->routeIs('home', 'login', 'register'))
+        @php $bg = ['catalog'=>'https://images.unsplash.com/photo-1549399542-7e3f8b79c341','packages'=>'https://images.unsplash.com/photo-1506744038136-46273834b3fb','info'=>'https://images.unsplash.com/photo-1436491865332-7a61a109cc05'][Route::currentRouteName()] ?? null; @endphp
+        <div class="rd-page-bg" aria-hidden="true"><img src="{{ $bg ? $bg.'?auto=format&fit=crop&w=1600&q=80' : asset('images/bg.jpg') }}" alt=""></div>
+    @endunless
     @include('partials.footer')
+    @include('partials.drive')
 
     <script>
         lucide.createIcons();

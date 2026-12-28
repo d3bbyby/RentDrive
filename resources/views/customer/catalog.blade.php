@@ -3,34 +3,34 @@
 
 @section('content')
 <!-- HEADER HALAMAN BIRU-PUTIH -->
-<section class="bg-white border-b border-blue-100 py-10 sm:py-12">
+<section class="page-hero py-10 sm:py-14">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">Armada & Tarif Rute</p>
-        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Katalog Mobil & Estimasi Rute</h1>
-        <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-wider text-accent-300 mb-1">Armada & Tarif Rute</p>
+        <h1 class="text-3xl sm:text-5xl text-white">Katalog Mobil & Estimasi Rute</h1>
+        <p class="text-sm sm:text-base text-ink-200 mt-3 max-w-2xl">
             Pilih golongan mobil, cari armada favoritmu, dan sesuaikan rute perjalanan untuk melihat estimasi tarif secara transparan.
         </p>
 
         <!-- PANEL FILTER & PILIHAN RUTE -->
-        <div class="mt-7 p-4 sm:p-5 rounded-3xl bg-blue-50/70 border border-blue-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+        <div class="mt-7 p-4 sm:p-5 rounded-3xl bg-white shadow-2xl shadow-black/30 text-ink-900 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
             <!-- Cari Mobil -->
             <div class="lg:col-span-4">
-                <label for="catalog-search" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label for="catalog-search" class="block text-xs font-bold uppercase tracking-wider text-ink-600 mb-1.5">
                     Cari Mobil / Merek
                 </label>
                 <div class="relative">
                     <input id="catalog-search" type="text" placeholder="Contoh: Brio, Zenix, Civic..."
-                           class="w-full px-4 py-2.5 rounded-xl bg-white border border-blue-100 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                           class="w-full px-4 py-2.5 rounded-xl bg-white border border-accent-100 text-sm text-ink-900 placeholder-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-500">
                 </div>
             </div>
 
             <!-- Pilihan Rute / Durasi -->
             <div class="lg:col-span-4">
-                <label for="catalog-route" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                <label for="catalog-route" class="block text-xs font-bold uppercase tracking-wider text-ink-600 mb-1.5">
                     Pilih Rute Perjalanan
                 </label>
                 <select id="catalog-route"
-                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-blue-100 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-accent-100 text-sm font-semibold text-ink-800 focus:outline-none focus:ring-2 focus:ring-accent-500">
                     <option value="1" data-label="Harian / Dalam Kota (1x Tarif Dasar)" selected>
                         Harian / Dalam Kota (Malang & Batu)
                     </option>
@@ -41,13 +41,13 @@
 
             <!-- Filter Golongan -->
             <div class="lg:col-span-4">
-                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                <span class="block text-xs font-bold uppercase tracking-wider text-ink-600 mb-1.5">
                     Golongan Mobil
                 </span>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach($categories as $cat)
                         <button type="button" data-cat="{{ $cat }}"
-                                class="catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition {{ $cat === 'Semua' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600' }}">
+                                class="catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition {{ $cat === 'Semua' ? 'bg-accent-600 text-white border-accent-600 shadow-sm' : 'bg-white text-ink-600 border-accent-100 hover:border-accent-300 hover:text-accent-600' }}">
                             {{ $cat }}
                         </button>
                     @endforeach
@@ -56,11 +56,11 @@
         </div>
 
         <!-- Info Rute Aktif -->
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-200">
             <p>
-                Rute aktif: <strong id="active-route-label" class="text-blue-700">Harian / Dalam Kota (1x Tarif Dasar)</strong>
+                Rute aktif: <strong id="active-route-label" class="text-accent-300">Harian / Dalam Kota (1x Tarif Dasar)</strong>
             </p>
-            <p id="catalog-count" class="font-semibold text-slate-500">
+            <p id="catalog-count" class="font-semibold text-ink-300">
                 Menampilkan {{ count($cars) }} armada
             </p>
         </div>
@@ -81,11 +81,11 @@
     </div>
 
     <!-- Pesan Jika Tidak Ada Hasil -->
-    <div id="catalog-empty" class="hidden text-center py-14 px-4 rounded-3xl bg-white border border-blue-100 mt-4">
-        <p class="text-base font-extrabold text-slate-900">Armada tidak ditemukan</p>
-        <p class="text-xs text-slate-500 mt-1">Coba pilih golongan lain atau hapus kata kunci pencarian.</p>
+    <div id="catalog-empty" class="hidden text-center py-14 px-4 rounded-3xl bg-white border border-accent-100 mt-4">
+        <p class="text-base font-extrabold text-ink-900">Armada tidak ditemukan</p>
+        <p class="text-xs text-ink-500 mt-1">Coba pilih golongan lain atau hapus kata kunci pencarian.</p>
         <button type="button" id="reset-catalog-btn"
-                class="mt-4 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                class="mt-4 px-5 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-bold transition">
             Reset Filter
         </button>
     </div>
@@ -151,8 +151,8 @@
                 const active = b.dataset.cat === selectedCategory;
                 b.className = `catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition ${
                     active
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600'
+                        ? 'bg-accent-600 text-white border-accent-600 shadow-sm'
+                        : 'bg-white text-ink-600 border-accent-100 hover:border-accent-300 hover:text-accent-600'
                 }`;
             });
             updateCatalog();
@@ -169,8 +169,8 @@
         catButtons.forEach(b => {
             b.className = `catalog-cat-btn px-3 py-2 rounded-xl text-xs font-bold border transition ${
                 b.dataset.cat === 'Semua'
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : 'bg-white text-slate-600 border-blue-100 hover:border-blue-300 hover:text-blue-600'
+                    ? 'bg-accent-600 text-white border-accent-600 shadow-sm'
+                    : 'bg-white text-ink-600 border-accent-100 hover:border-accent-300 hover:text-accent-600'
             }`;
         });
         updateCatalog();

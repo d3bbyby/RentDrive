@@ -235,20 +235,43 @@ class AdminController extends Controller
     public function destroyCar(Mobil $mobil)
     {
         try {
-            if ($mobil->foto_utama && Storage::disk('public')->exists($mobil->foto_utama)) {
-                Storage::disk('public')->delete($mobil->foto_utama);
+            // Cek apakah mobil masih memiliki riwayat penyewaan
+            $hasBooking = \Illuminate\Support\Facades\DB::table('penyewaan')
+                ->where('mobil_id', $mobil->getKey())
+                ->exists();
+    
+            if ($hasBooking) {
+                return back()->with(
+                    'error',
+                    'Mobil tidak dapat dihapus karena memiliki riwayat penyewaan. Ubah status mobil menjadi tidak tersedia.'
+                );
             }
-
+    
+            // Simpan lokasi foto
+            $foto = $mobil->foto_utama;
+    
+            // Hapus data mobil
             $mobil->delete();
-
-            return back()->with('success', 'Data mobil berhasil dihapus.');
-        } catch (Throwable $e) {
+    
+            // Hapus foto setelah data berhasil dihapus
+            if ($foto && Storage::disk('public')->exists($foto)) {
+                Storage::disk('public')->delete($foto);
+            }
+    
+            return back()->with(
+                'success',
+                'Data mobil berhasil dihapus.'
+            );
+    
+        } catch (\Throwable $e) {
             Log::error('Gagal menghapus mobil: ' . $e->getMessage());
-
-            return back()->with('error', 'Mobil tidak dapat dihapus karena masih terkait data transaksi.');
+    
+            return back()->with(
+                'error',
+                'Terjadi kesalahan saat menghapus mobil.'
+            );
         }
     }
-
     /** Daftar sopir yang dipakai customer saat memilih layanan dengan sopir. */
     public function drivers()
     {

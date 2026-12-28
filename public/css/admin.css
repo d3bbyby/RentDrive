@@ -1,0 +1,97 @@
+/* RentDrive Admin: warna per menu, animasi masuk, efek hover, transisi antar halaman */
+@view-transition{navigation:auto}
+
+.rd-admin{--a:#6f421f;--a2:#b9793a;--soft:#f6ead8}
+.rd-admin[data-page^="admin.cars"]{--a:#1d5c57;--a2:#3d8f84;--soft:#e2efeb}
+.rd-admin[data-page^="admin.drivers"]{--a:#2f4d70;--a2:#5a7fa8;--soft:#e5ecf4}
+.rd-admin[data-page^="admin.customers"]{--a:#6d3656;--a2:#a35f85;--soft:#f3e6ee}
+.rd-admin[data-page^="admin.booking"]{--a:#8a3d20;--a2:#c4663f;--soft:#f8e7de}
+.rd-admin[data-page^="admin.payment"]{--a:#1f6140;--a2:#3f9467;--soft:#e3f1e8}
+.rd-admin[data-page^="admin.reports"]{--a:#46417a;--a2:#7670b0;--soft:#eae8f6}
+.rd-admin[data-page^="admin.settings"]{--a:#4d5a26;--a2:#819147;--soft:#edf0dc}
+body.rd-admin{background:radial-gradient(60rem 30rem at 100% 0,var(--soft),transparent 70%),#f5eee1}
+
+/* ---------- kepala halaman ---------- */
+.rd-admin .adm-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:1rem;max-width:80rem;margin:0 auto 1.5rem;padding:1.4rem 1.5rem;border-radius:1.5rem;color:#fff;
+  background:linear-gradient(115deg,#2a1b10,var(--a) 55%,var(--a2),var(--a));background-size:250% 100%;animation:admFlow 12s ease-in-out infinite alternate,admDrop .6s cubic-bezier(.2,.8,.2,1) backwards;box-shadow:0 18px 36px -22px var(--a)}
+.rd-admin .adm-hero h1{color:#fff;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.2}
+.rd-admin .adm-hero p{color:#fff;opacity:.92;font-size:.9375rem}
+.adm-hero-icon{flex:none;display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:1rem;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);animation:admFloat 3.5s ease-in-out infinite}
+.adm-hero-icon svg,.adm-hero-icon i{width:1.75rem;height:1.75rem}
+.adm-hero-text{position:relative;z-index:1;min-width:0}
+.adm-car{position:absolute;right:1rem;bottom:.25rem;width:10.5rem;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.4));animation:admDrive 1.3s .2s cubic-bezier(.16,.84,.3,1) backwards}
+.adm-road{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 26px,transparent 26px 48px);animation:admRoad 1.2s linear infinite}
+@media(max-width:767px){.adm-car{display:none}}
+
+/* banner bawaan halaman Dashboard, Mobil, dan Supir */
+.rd-admin main :is(.rd-sky-banner,.armada-banner,.sopir-banner){background:linear-gradient(115deg,var(--soft),#fffdf9 45%,var(--soft));background-size:220% 100%;animation:admFlow 9s ease-in-out infinite alternate,admDrop .6s backwards;border-color:var(--a2)}
+.rd-admin main :is(.rd-accent-bar,.armada-accent,.sopir-accent){height:.45rem;background:linear-gradient(90deg,var(--a),var(--a2),#e2b36a,var(--a));background-size:200% 100%;animation:admFlow 4s linear infinite alternate}
+.rd-admin main :is(.armada-banner,.sopir-banner) p:first-child{color:var(--a)}
+.rd-admin main section>div[class*="from-accent-600"]{background:linear-gradient(115deg,var(--a),var(--a2))}
+.rd-admin main section>div[class*="from-accent-600"] p{color:#fff}
+.rd-admin main form button:is([class*="from-accent-600"],[class*="bg-accent-600"]){background:var(--a)}
+
+/* ---------- animasi masuk berurutan ---------- */
+.adm-content{max-width:80rem;margin-inline:auto}
+.adm-content>*{margin-inline:auto}
+.adm-content>*>*,
+.adm-content article,
+.adm-content tbody tr{animation:admUp .55s cubic-bezier(.2,.8,.2,1) backwards}
+.adm-content>*>:nth-child(2),.adm-content :is(article,tbody tr):nth-child(2){animation-delay:.09s}
+.adm-content>*>:nth-child(3),.adm-content :is(article,tbody tr):nth-child(3){animation-delay:.18s}
+.adm-content>*>:nth-child(4),.adm-content :is(article,tbody tr):nth-child(4){animation-delay:.27s}
+.adm-content>*>:nth-child(n+5),.adm-content :is(article,tbody tr):nth-child(n+5){animation-delay:.36s}
+/* form edit, detail tambahan */
+.adm-content form[id^="edit-"],.adm-content details[open]>div{animation:admUp .35s ease backwards}
+
+/* ---------- kartu statistik: tiap kartu beda warna ---------- */
+.rd-admin .rd-metric{--c:#6f421f;--cs:#f6ead8;position:relative;overflow:hidden;transition:translate .3s,box-shadow .3s,border-color .3s}
+.rd-admin .rd-metric:nth-child(2){--c:#1d5c57;--cs:#dcefea}
+.rd-admin .rd-metric:nth-child(3){--c:#8a5a12;--cs:#fbefd3}
+.rd-admin .rd-metric:nth-child(4){--c:#2f4d70;--cs:#e0eaf5}
+.rd-admin .rd-metric:nth-child(5){--c:#6d3656;--cs:#f3e2ec}
+.rd-admin .rd-metric:nth-child(6){--c:#a3263f;--cs:#fbe3e6}
+.rd-admin main .rd-metric.bg-white{background:linear-gradient(135deg,#fffdf9 45%,var(--cs));border-left:6px solid var(--c)}
+.rd-admin .rd-metric p+p{color:var(--c)}
+.rd-admin .rd-metric>div:last-child{background:var(--c);color:#fff;transition:rotate .35s,scale .35s}
+.rd-admin .rd-metric::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);translate:-110% 0;pointer-events:none}
+.rd-admin main .rd-metric:hover{translate:0 -6px;border-color:var(--c);box-shadow:0 20px 34px -18px var(--c)}
+.rd-admin .rd-metric:hover::after{translate:110% 0;transition:translate .7s}
+.rd-admin .rd-metric:hover>div:last-child{rotate:-8deg;scale:1.12}
+
+/* ---------- daftar, tabel, form ---------- */
+.rd-admin main article,.rd-admin[data-page="admin.bookings"] .adm-content>div>div,.rd-admin[data-page="admin.payments"] .adm-content>div>div{transition:translate .25s,box-shadow .25s,border-color .25s}
+.rd-admin main article:hover,.rd-admin[data-page="admin.bookings"] .adm-content>div>div:hover,.rd-admin[data-page="admin.payments"] .adm-content>div>div:hover{translate:6px 0;border-color:var(--a2);box-shadow:-6px 0 0 var(--a),0 14px 28px -18px var(--a)}
+.rd-admin[data-page="admin.bookings"] main .adm-content>div>div,.rd-admin[data-page="admin.payments"] main .adm-content>div>div{border-left:6px solid var(--a);background:linear-gradient(100deg,var(--soft),#fffdf9 40%)}
+.rd-admin article img{transition:scale .35s}.rd-admin article:hover img{scale:1.05}
+.rd-admin main .adm-content thead tr{background:var(--soft)}
+.rd-admin main .adm-content thead th{color:var(--a)}
+.rd-admin main tbody tr{transition:background-color .2s,box-shadow .2s}
+.rd-admin main tbody tr:hover{background:var(--soft);box-shadow:inset 5px 0 0 var(--a)}
+.rd-admin[data-page="admin.reports"] main .adm-content div.bg-ink-50{background:linear-gradient(115deg,var(--a),var(--a2));border:0}
+.rd-admin[data-page="admin.reports"] main .adm-content div.bg-ink-50 p{color:#fff}
+.rd-admin[data-page="admin.settings"] .adm-content>div{border-top:6px solid var(--a)}
+.rd-admin main :is(input,select,textarea){transition:border-color .2s,box-shadow .2s}
+.rd-admin main :is(input,select,textarea):focus{border-color:var(--a);box-shadow:0 0 0 4px var(--soft)}
+.rd-admin main button{transition:translate .2s,box-shadow .2s,filter .2s,background-color .2s}
+.rd-admin main button:hover{translate:0 -2px;filter:brightness(1.07);box-shadow:0 10px 18px -12px #2a1b10}
+.rd-admin main button:active{translate:0 0;scale:.97}
+
+/* ---------- sidebar ---------- */
+.rd-admin aside nav a{position:relative;transition:translate .25s,background-color .25s,color .25s;animation:admSide .45s backwards}
+.rd-admin aside nav a:nth-child(2){animation-delay:.04s}.rd-admin aside nav a:nth-child(3){animation-delay:.08s}.rd-admin aside nav a:nth-child(4){animation-delay:.12s}
+.rd-admin aside nav a:nth-child(5){animation-delay:.16s}.rd-admin aside nav a:nth-child(6){animation-delay:.2s}.rd-admin aside nav a:nth-child(7){animation-delay:.24s}.rd-admin aside nav a:nth-child(8){animation-delay:.28s}
+.rd-admin aside nav a:hover{translate:5px 0}
+.rd-admin aside nav a :is(svg,i){transition:rotate .25s,scale .25s}
+.rd-admin aside nav a:hover :is(svg,i){rotate:-10deg;scale:1.2}
+.rd-admin aside nav a[aria-current]{background:linear-gradient(100deg,var(--a),var(--a2))}
+
+@keyframes admUp{from{opacity:0;translate:0 24px}}
+@keyframes admDrop{from{opacity:0;translate:0 -18px}}
+@keyframes admSide{from{opacity:0;translate:-18px 0}}
+@keyframes admFlow{to{background-position:100% 0}}
+@keyframes admFloat{50%{translate:0 -6px}}
+@keyframes admDrive{from{opacity:0;translate:-22rem 0}}
+@keyframes admRoad{to{background-position-x:-48px}}
+
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
